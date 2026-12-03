@@ -2782,19 +2782,20 @@ html, body { background-color: #0D141D !important; }
 .fg-fill-fast { background: #B9D5E2 !important; background-image: none !important; }
 .fg-fill-mid { background: #89ABC0 !important; background-image: none !important; }
 .fg-fill-slow { background: #5E8097 !important; background-image: none !important; }
-/* A fuller indigo canvas with cool light and a restrained technical grid. */
+/* A deep indigo canvas with layered light and a subtle forensic scan motif. */
 [data-testid="stMainBlockContainer"] { max-width: 1320px !important; }
 .stApp {
     background-color: #0A1020 !important;
     background-image:
-        radial-gradient(ellipse 58% 48% at 10% 1%, rgba(25,132,190,.34), transparent 72%),
-        radial-gradient(ellipse 48% 44% at 91% 8%, rgba(105,76,196,.26), transparent 76%),
-        radial-gradient(ellipse 54% 52% at 48% 100%, rgba(30,73,128,.17), transparent 78%),
-        linear-gradient(rgba(123,167,218,.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(123,167,218,.035) 1px, transparent 1px),
+        radial-gradient(ellipse 62% 56% at 10% 1%, rgba(24,145,205,.38), transparent 72%),
+        radial-gradient(ellipse 54% 53% at 94% 8%, rgba(118,76,207,.32), transparent 76%),
+        radial-gradient(ellipse 58% 58% at 50% 100%, rgba(36,81,155,.21), transparent 78%),
+        radial-gradient(circle at 78% 20%, transparent 0 142px, rgba(78,196,235,.115) 143px 144px, transparent 145px 207px, rgba(136,112,232,.12) 208px 209px, transparent 210px 278px, rgba(89,171,230,.085) 279px 280px, transparent 281px),
+        linear-gradient(rgba(130,174,226,.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(130,174,226,.045) 1px, transparent 1px),
         linear-gradient(145deg, #101A2B 0%, #0D1524 52%, #0A1020 100%) !important;
-    background-size: auto, auto, auto, 52px 52px, 52px 52px, cover !important;
-    background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat, no-repeat !important;
+    background-size: auto, auto, auto, auto, 48px 48px, 48px 48px, cover !important;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat, no-repeat !important;
     background-attachment: fixed !important;
 }
 
