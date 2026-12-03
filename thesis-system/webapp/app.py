@@ -587,7 +587,7 @@ render_html(
           </div>
           <div class="fg-brand-text">
             <div class="fg-brand-title">ForgeGuard</div>
-            <div class="fg-topbar-subtitle">Receipt authenticity analysis across three CNN models</div>
+            <div class="fg-topbar-subtitle">Receipt or Deceit: A Cross-Architecture Analysis of Convolutional Neural Network Models in Detecting Forged Digital Transaction Receipts</div>
           </div>
         </div>
       </div>
@@ -615,15 +615,8 @@ if page == 'Classify a Receipt':
     with st.container(key='fg-analysis-hero'):
         upload_col, art_col = st.columns([1.18, 0.82], gap='large')
         with upload_col:
-            render_html(
-                '<div class="fg-hero-heading">'
-                '<span class="fg-hero-kicker">IMAGE FORENSICS</span>'
-                '<div class="fg-hero-title">Inspect a receipt</div>'
-                '<div class="fg-hero-copy">Check for signs of editing across three CNN models.</div>'
-                '</div>'
-            )
             uploaded = st.file_uploader(
-                'Upload a GCash receipt',
+                'Upload a GCash downloadable transaction receipt',
                 type=['png', 'jpg', 'jpeg', 'webp'],
                 key=uploader_key,
                 help='Drag and drop or browse for a downloadable GCash transaction receipt.'
@@ -634,24 +627,24 @@ if page == 'Classify a Receipt':
 
     with st.container(key='fg-benchmark-samples'):
         render_html(
-            '<div class="fg-sample-heading"><span>Try a sample</span>'
+            '<div class="fg-sample-heading"><span>Or evaluate benchmark sample</span>'
             '<span class="fg-sample-count">3 reference receipts</span></div>'
         )
         sample_cols = st.columns(3, gap='small')
         with sample_cols[0]:
-            if st.button('Authentic receipt', key='fg-sample-authentic', use_container_width=True,
+            if st.button('Authentic Receipt', key='fg-sample-authentic', use_container_width=True,
                          help='Load authentic GCash transaction receipt benchmark sample'):
                 st.session_state['active_sample'] = 'authentic'
                 st.session_state['uploader_version'] += 1
                 st.rerun()
         with sample_cols[1]:
-            if st.button('Edited receipt', key='fg-sample-edited', use_container_width=True,
+            if st.button('Edited Receipt', key='fg-sample-edited', use_container_width=True,
                          help='Load digitally edited receipt sample (Amount Alteration)'):
                 st.session_state['active_sample'] = 'edited'
                 st.session_state['uploader_version'] += 1
                 st.rerun()
         with sample_cols[2]:
-            if st.button('Generated receipt', key='fg-sample-generated', use_container_width=True,
+            if st.button('Generated Receipt', key='fg-sample-generated', use_container_width=True,
                          help='Load reference-conditioned AI diffusion receipt sample'):
                 st.session_state['active_sample'] = 'generated'
                 st.session_state['uploader_version'] += 1
@@ -994,9 +987,8 @@ if page == 'Classify a Receipt':
             '''
             <div class="fg-ready-card">
               <div class="fg-ready-copyblock">
-                <div class="fg-ready-state"><span></span> READY</div>
-                <div class="fg-ready-title">Ready to analyze</div>
-                <div class="fg-ready-desc">Choose a sample or upload a downloadable receipt.</div>
+                <div class="fg-ready-title">Forensic Analysis Engine Ready</div>
+                <div class="fg-ready-desc">Upload a GCash transaction receipt above or select a benchmark sample to execute multi-architecture CNN evaluation.</div>
               </div>
               <div class="fg-spec-row">
                 <span class="fg-spec-chip fg-spec-chip-blue"><b>224×224</b><small>ELA TARGET</small></span>
