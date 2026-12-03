@@ -627,44 +627,32 @@ if page == 'Classify a Receipt':
                 '''<div class="fg-forensic-art" aria-hidden="true">
                 <svg viewBox="0 0 560 380" role="presentation" xmlns="http://www.w3.org/2000/svg">
                   <defs>
-                    <linearGradient id="fg-art-stroke" x1="0" y1="1" x2="1" y2="0">
-                      <stop offset="0" stop-color="#48D7E8"/><stop offset=".55" stop-color="#658CFF"/><stop offset="1" stop-color="#B27BFF"/>
-                    </linearGradient>
-                    <radialGradient id="fg-art-glow"><stop stop-color="#31BFD8" stop-opacity=".28"/><stop offset="1" stop-color="#423CCB" stop-opacity="0"/></radialGradient>
-                    <filter id="fg-art-blur"><feGaussianBlur stdDeviation="18"/></filter>
+                    <linearGradient id="fg-art-stroke" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#3DD5E5"/><stop offset=".58" stop-color="#5E9BFF"/><stop offset="1" stop-color="#AB78FF"/></linearGradient>
+                    <linearGradient id="fg-paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#233C5D"/><stop offset="1" stop-color="#111A32"/></linearGradient>
+                    <linearGradient id="fg-beam" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#32D6E7" stop-opacity="0"/><stop offset=".22" stop-color="#32D6E7"/><stop offset=".72" stop-color="#9D83FF"/><stop offset="1" stop-color="#9D83FF" stop-opacity="0"/></linearGradient>
+                    <radialGradient id="fg-art-glow"><stop stop-color="#36CDE5" stop-opacity=".35"/><stop offset=".54" stop-color="#5559E8" stop-opacity=".21"/><stop offset="1" stop-color="#423CCB" stop-opacity="0"/></radialGradient>
+                    <filter id="fg-art-blur"><feGaussianBlur stdDeviation="27"/></filter>
+                    <filter id="fg-paper-shadow" x="-.5" y="-.35" width="2" height="1.8"><feDropShadow dx="0" dy="20" stdDeviation="18" flood-color="#030817" flood-opacity=".52"/></filter>
+                    <clipPath id="fg-slip-clip"><path d="M184 49H326L351 74V308L338 300 325 308 312 300 299 308 286 300 273 308 260 300 247 308 234 300 221 308 208 300 195 308 184 300Z"/></clipPath>
                   </defs>
-                  <ellipse cx="332" cy="185" rx="208" ry="145" fill="url(#fg-art-glow)" filter="url(#fg-art-blur)"/>
-                  <g fill="none" stroke="url(#fg-art-stroke)" stroke-width="1.3" opacity=".56">
-                    <path d="M48 266 C126 156 194 119 266 144 S391 256 515 101"/>
-                    <path d="M30 292 C112 181 196 147 270 171 S402 286 536 132" opacity=".64"/>
-                    <path d="M57 320 C133 213 210 179 281 199 S409 315 548 163" opacity=".50"/>
-                    <path d="M93 345 C158 248 222 214 293 229 S426 339 555 198" opacity=".42"/>
-                    <path d="M123 116 C179 161 203 224 214 334" opacity=".55"/>
-                    <path d="M169 91 C221 150 245 218 251 358" opacity=".44"/>
-                    <path d="M217 77 C265 142 287 218 290 372" opacity=".42"/>
-                    <path d="M267 72 C309 142 329 219 330 366" opacity=".54"/>
-                    <path d="M317 78 C351 147 370 215 370 345" opacity=".46"/>
-                    <path d="M367 94 C398 155 417 211 414 317" opacity=".52"/>
-                    <path d="M420 119 C451 171 465 218 457 284" opacity=".45"/>
+                  <ellipse cx="298" cy="190" rx="226" ry="158" fill="url(#fg-art-glow)" filter="url(#fg-art-blur)"/>
+                  <path d="M67 283C130 224 180 184 236 166C298 146 366 152 492 91L508 132C414 201 360 237 296 252C224 268 157 278 82 328Z" fill="url(#fg-art-stroke)" opacity=".13"/>
+                  <path d="M392 63L499 115L457 166L379 122Z" fill="#6597FF" opacity=".1"/>
+                  <g transform="rotate(5 269 178)" filter="url(#fg-paper-shadow)">
+                    <path d="M184 49H326L351 74V308L338 300 325 308 312 300 299 308 286 300 273 308 260 300 247 308 234 300 221 308 208 300 195 308 184 300Z" fill="url(#fg-paper)" stroke="url(#fg-art-stroke)" stroke-opacity=".88" stroke-width="1.6"/>
+                    <path d="M326 49V75H351" fill="#31496C" stroke="#7DB6FF" stroke-opacity=".64" stroke-width="1.3"/>
+                    <g clip-path="url(#fg-slip-clip)">
+                      <rect x="208" y="100" width="78" height="5" rx="2.5" fill="#D9E7F5" opacity=".82"/>
+                      <rect x="208" y="122" width="115" height="4" rx="2" fill="#9EB4CF" opacity=".67"/>
+                      <rect x="208" y="141" width="96" height="4" rx="2" fill="#9EB4CF" opacity=".59"/>
+                      <rect x="208" y="160" width="112" height="4" rx="2" fill="#9EB4CF" opacity=".52"/>
+                      <rect x="205" y="185" width="126" height="8" rx="4" fill="url(#fg-beam)" class="fg-scan-beam" opacity=".95"/>
+                      <rect x="208" y="223" width="45" height="6" rx="3" fill="#4DE0DB"/>
+                      <rect x="262" y="223" width="53" height="6" rx="3" fill="#A88BFF"/>
+                      <rect x="208" y="249" width="101" height="3" rx="1.5" fill="#9EB4CF" opacity=".42"/>
+                    </g>
                   </g>
-                  <g fill="none" stroke="#B7C9FF" stroke-width="1" opacity=".48">
-                    <path d="M70 178 137 126 198 164 246 112 308 149 365 105 426 143 494 91"/>
-                    <path d="M109 232 166 189 226 220 278 174 338 204 391 163 454 187 520 137"/>
-                  </g>
-                  <g fill="#A8ECFF">
-                    <circle cx="137" cy="126" r="3"/><circle cx="246" cy="112" r="2.5"/><circle cx="365" cy="105" r="3"/>
-                    <circle cx="166" cy="189" r="2.5"/><circle cx="278" cy="174" r="3"/><circle cx="391" cy="163" r="2.5"/>
-                  </g>
-                  <g transform="translate(244 97) rotate(7 82 105)">
-                    <path d="M16 12H132L157 38V201L147 195 137 201 127 195 117 201 107 195 97 201 87 195 77 201 67 195 57 201 47 195 37 201 27 195 16 201Z" fill="#0C1728" fill-opacity=".78" stroke="url(#fg-art-stroke)" stroke-width="1.8"/>
-                    <path d="M132 12V39H157" fill="#172540" stroke="url(#fg-art-stroke)" stroke-width="1.4"/>
-                    <path d="M36 71H128M36 88H112M36 111H126M36 128H91" stroke="#A5BED8" stroke-opacity=".62" stroke-width="3" stroke-linecap="round"/>
-                    <path d="M36 155H81" stroke="#5FE1E6" stroke-width="5" stroke-linecap="round"/>
-                    <path d="M88 155H124" stroke="#9C83FF" stroke-width="5" stroke-linecap="round"/>
-                    <path d="M22 52H145" stroke="#55C9E8" stroke-opacity=".48"/>
-                  </g>
-                  <path d="M218 97 248 82M411 298 452 282M91 247 57 259" stroke="#79DFF0" stroke-width="1.5" opacity=".7"/>
-                  <circle cx="218" cy="97" r="3" fill="#6CDCEC"/><circle cx="452" cy="282" r="3" fill="#B18CFF"/>
+                  <g class="fg-art-spark"><circle cx="132" cy="141" r="4" fill="#55DDEB"/><circle cx="430" cy="276" r="3.5" fill="#AE92FF"/><rect x="431" y="179" width="7" height="7" rx="2" fill="#6DAEFF"/></g>
                 </svg></div>'''
             )
 
@@ -1029,12 +1017,15 @@ if page == 'Classify a Receipt':
         render_html(
             '''
             <div class="fg-ready-card">
-              <div class="fg-ready-title">Ready to analyze</div>
-              <div class="fg-ready-desc">Upload a receipt or run one of the reference samples.</div>
+              <div class="fg-ready-copyblock">
+                <div class="fg-ready-state"><span></span> READY</div>
+                <div class="fg-ready-title">Ready to analyze</div>
+                <div class="fg-ready-desc">Choose a sample or upload a downloadable receipt.</div>
+              </div>
               <div class="fg-spec-row">
-                <span class="fg-spec-chip fg-spec-chip-blue">224&times;224 ELA Target</span>
-                <span class="fg-spec-chip fg-spec-chip-teal">0.50 Decision Threshold</span>
-                <span class="fg-spec-chip fg-spec-chip-navy">Basic CNN &bull; MobileNetV2 &bull; ResNet50</span>
+                <span class="fg-spec-chip fg-spec-chip-blue"><b>224×224</b><small>ELA TARGET</small></span>
+                <span class="fg-spec-chip fg-spec-chip-teal"><b>0.50</b><small>THRESHOLD</small></span>
+                <span class="fg-spec-chip fg-spec-chip-navy"><b>03</b><small>CNN MODELS</small></span>
               </div>
             </div>
             <div class="fg-footer">
@@ -1072,10 +1063,15 @@ elif page == 'Model Comparison':
         r_lat = r_std.get('latency_ms', 26.19)
         r_lat_sd = r_std.get('latency_ms_std', 0.48)
         
-        max_lat = max(r_lat, 1.0)
-        b_lat_pct = min(100.0, (b_lat / max_lat) * 100.0)
-        m_lat_pct = min(100.0, (m_lat / max_lat) * 100.0)
-        r_lat_pct = 100.0
+        fastest_latency = max(min(b_lat, m_lat, r_lat), 0.001)
+        b_speed_pct = min(100.0, (fastest_latency / max(b_lat, 0.001)) * 100.0)
+        m_speed_pct = min(100.0, (fastest_latency / max(m_lat, 0.001)) * 100.0)
+        r_speed_pct = min(100.0, (fastest_latency / max(r_lat, 0.001)) * 100.0)
+        speed_note = (
+            f"Relative speed (fastest = 100%): Basic CNN {b_speed_pct:.0f}%, "
+            f"MobileNetV2 {m_speed_pct:.0f}%, ResNet50 {r_speed_pct:.0f}%. "
+            "Lower latency means faster processing."
+        )
 
         # Graphical Performance Visualizer (Accuracy vs. Latency Trade-Off)
         render_html(
@@ -1141,41 +1137,41 @@ elif page == 'Model Comparison':
                 <div class="fg-chart-subpanel">
                   <div class="fg-chart-title">
                     <span>Processing Speed</span>
-                    <span class="fg-chart-hint-lat">Lower is Faster</span>
+                    <span class="fg-chart-hint-lat">Relative speed · fastest = 100%</span>
                   </div>
                   
                   <div class="fg-bar-row">
                     <div class="fg-bar-header">
                       <span class="fg-bar-label">Basic CNN</span>
-                      <span class="fg-bar-val fg-val-fast">{b_lat:.2f} ms <span class="fg-bar-sd">(&plusmn;{b_lat_sd:.2f})</span></span>
+                      <span class="fg-bar-val fg-val-fast"><span>{b_lat:.2f} ms <span class="fg-bar-sd">(&plusmn;{b_lat_sd:.2f})</span></span><span class="fg-speed-score">{b_speed_pct:.0f}%</span></span>
                     </div>
                     <div class="fg-bar-track">
-                      <div class="fg-bar-fill fg-fill-fast" style="width: {b_lat_pct:.1f}%;"></div>
+                      <div class="fg-bar-fill fg-fill-fast" style="width: {b_speed_pct:.1f}%;"></div>
                     </div>
                   </div>
                   
                   <div class="fg-bar-row">
                     <div class="fg-bar-header">
                       <span class="fg-bar-label">MobileNetV2</span>
-                      <span class="fg-bar-val fg-val-mid">{m_lat:.2f} ms <span class="fg-bar-sd">(&plusmn;{m_lat_sd:.2f})</span></span>
+                      <span class="fg-bar-val fg-val-mid"><span>{m_lat:.2f} ms <span class="fg-bar-sd">(&plusmn;{m_lat_sd:.2f})</span></span><span class="fg-speed-score">{m_speed_pct:.0f}%</span></span>
                     </div>
                     <div class="fg-bar-track">
-                      <div class="fg-bar-fill fg-fill-mid" style="width: {m_lat_pct:.1f}%;"></div>
+                      <div class="fg-bar-fill fg-fill-mid" style="width: {m_speed_pct:.1f}%;"></div>
                     </div>
                   </div>
                   
                   <div class="fg-bar-row">
                     <div class="fg-bar-header">
                       <span class="fg-bar-label">ResNet50</span>
-                      <span class="fg-bar-val fg-val-slow">{r_lat:.2f} ms <span class="fg-bar-sd">(&plusmn;{r_lat_sd:.2f})</span></span>
+                      <span class="fg-bar-val fg-val-slow"><span>{r_lat:.2f} ms <span class="fg-bar-sd">(&plusmn;{r_lat_sd:.2f})</span></span><span class="fg-speed-score">{r_speed_pct:.0f}%</span></span>
                     </div>
                     <div class="fg-bar-track">
-                      <div class="fg-bar-fill fg-fill-slow" style="width: {r_lat_pct:.1f}%;"></div>
+                      <div class="fg-bar-fill fg-fill-slow" style="width: {r_speed_pct:.1f}%;"></div>
                     </div>
                   </div>
                   
                   <div class="fg-chart-insight">
-                    Speed per receipt: Basic CNN ({b_lat:.2f} ms) is fastest, MobileNetV2 ({m_lat:.2f} ms) is moderate, and ResNet50 ({r_lat:.2f} ms) is slower due to its larger 24.1M-parameter model size.
+                    {speed_note}
                   </div>
                 </div>
               </div>
