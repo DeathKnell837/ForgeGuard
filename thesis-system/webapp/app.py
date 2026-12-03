@@ -62,6 +62,13 @@ def get_cached_css():
                         css_text = css_text.replace('__FG_BACKGROUND_ART__', artwork_b64)
                     except OSError:
                         css_text = css_text.replace('__FG_BACKGROUND_ART__', '')
+                    hero_image_path = os.path.join(APP_DIR, 'assets', 'forensic_blue_wave.jpg')
+                    try:
+                        with open(hero_image_path, 'rb') as hero_image_file:
+                            hero_image_b64 = base64.b64encode(hero_image_file.read()).decode('ascii')
+                        css_text = css_text.replace('__FG_HERO_IMAGE__', hero_image_b64)
+                    except OSError:
+                        css_text = css_text.replace('__FG_HERO_IMAGE__', '')
                     return css_text
             except Exception:
                 pass
@@ -623,39 +630,7 @@ if page == 'Classify a Receipt':
             )
             render_html('<div class="fg-scope-note">Downloadable GCash receipts only</div>')
         with art_col:
-            render_html(
-                '''<div class="fg-forensic-art" aria-hidden="true">
-                <svg viewBox="0 0 560 380" role="presentation" xmlns="http://www.w3.org/2000/svg">
-                  <defs>
-                    <linearGradient id="fg-paper" x1="0" y1="0" x2=".92" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#EAF2FB"/></linearGradient>
-                    <linearGradient id="fg-gcash-blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1677F9"/><stop offset="1" stop-color="#0752D4"/></linearGradient>
-                    <radialGradient id="fg-art-glow"><stop stop-color="#43CBE5" stop-opacity=".38"/><stop offset=".56" stop-color="#6256E8" stop-opacity=".19"/><stop offset="1" stop-color="#423CCB" stop-opacity="0"/></radialGradient>
-                    <filter id="fg-art-blur"><feGaussianBlur stdDeviation="30"/></filter>
-                    <filter id="fg-paper-shadow" x="-.5" y="-.35" width="2" height="1.9"><feDropShadow dx="0" dy="22" stdDeviation="17" flood-color="#030817" flood-opacity=".48"/></filter>
-                    <clipPath id="fg-slip-clip"><rect x="167" y="27" width="226" height="326" rx="17"/></clipPath>
-                  </defs>
-                  <ellipse cx="285" cy="188" rx="222" ry="158" fill="url(#fg-art-glow)" filter="url(#fg-art-blur)"/>
-                  <g transform="rotate(-3 280 190)" filter="url(#fg-paper-shadow)">
-                    <rect x="167" y="27" width="226" height="326" rx="17" fill="url(#fg-paper)"/>
-                    <path d="M184 27H376A17 17 0 0 1 393 44V91H167V44A17 17 0 0 1 184 27Z" fill="url(#fg-gcash-blue)"/>
-                    <g clip-path="url(#fg-slip-clip)">
-                      <text x="189" y="68" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="-.7">GCash</text>
-                      <circle cx="364" cy="59" r="14" fill="#FFFFFF" fill-opacity=".24" class="fg-verified-pulse"/>
-                      <path d="m358 59 4 4 8-9" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-                      <text x="190" y="120" fill="#6C7F99" font-family="Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="1.1">PAYMENT SENT</text>
-                      <text x="190" y="149" fill="#173257" font-family="Arial, sans-serif" font-size="16" font-weight="600">Sent via GCash</text>
-                      <text x="190" y="184" fill="#7587A0" font-family="Arial, sans-serif" font-size="9" font-weight="700" letter-spacing="1.1">AMOUNT</text>
-                      <text x="190" y="220" fill="#11284A" font-family="Arial, sans-serif" font-size="31" font-weight="700" letter-spacing="-.9">₱170.00</text>
-                      <rect x="190" y="239" width="180" height="1" fill="#D5DFEB"/>
-                      <text x="190" y="263" fill="#7B8DA5" font-family="Arial, sans-serif" font-size="8.5" font-weight="700" letter-spacing=".9">RECIPIENT</text>
-                      <text x="190" y="281" fill="#233A5A" font-family="Arial, sans-serif" font-size="11.5" font-weight="600">XA•••E LE•••E C.</text>
-                      <text x="190" y="305" fill="#7B8DA5" font-family="Arial, sans-serif" font-size="8.5" font-weight="700" letter-spacing=".9">REFERENCE</text>
-                      <text x="190" y="323" fill="#233A5A" font-family="Arial, sans-serif" font-size="11" font-weight="600">1032 8661 24797</text>
-                      <text x="190" y="340" fill="#8393A9" font-family="Arial, sans-serif" font-size="9">21 Sep 2025 · 4:08 PM</text>
-                    </g>
-                  </g>
-                </svg></div>'''
-            )
+            render_html('<div class="fg-forensic-art" aria-hidden="true"></div>')
 
     with st.container(key='fg-benchmark-samples'):
         render_html(
