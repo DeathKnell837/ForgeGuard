@@ -55,6 +55,13 @@ def get_cached_css():
             try:
                 css_text = _read_css_file(css_file, os.path.getmtime(css_file))
                 if css_text:
+                    artwork_path = os.path.join(APP_DIR, 'assets', 'forensic_mesh.svg')
+                    try:
+                        with open(artwork_path, 'rb') as artwork_file:
+                            artwork_b64 = base64.b64encode(artwork_file.read()).decode('ascii')
+                        css_text = css_text.replace('__FG_BACKGROUND_ART__', artwork_b64)
+                    except OSError:
+                        css_text = css_text.replace('__FG_BACKGROUND_ART__', '')
                     return css_text
             except Exception:
                 pass
@@ -599,7 +606,7 @@ if page == 'Classify a Receipt':
     uploader_key = f"receipt_uploader_{st.session_state['uploader_version']}"
     
     with st.container(key='fg-analysis-hero'):
-        upload_col, sample_col = st.columns([1.45, 0.95], gap='large')
+        upload_col, art_col = st.columns([1.18, 0.82], gap='large')
         with upload_col:
             render_html(
                 '<div class="fg-hero-heading">'
@@ -615,30 +622,76 @@ if page == 'Classify a Receipt':
                 help='Drag and drop or browse for a downloadable GCash transaction receipt.'
             )
             render_html('<div class="fg-scope-note">Downloadable GCash receipts only</div>')
+        with art_col:
+            render_html(
+                '''<div class="fg-forensic-art" aria-hidden="true">
+                <svg viewBox="0 0 560 380" role="presentation" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="fg-art-stroke" x1="0" y1="1" x2="1" y2="0">
+                      <stop offset="0" stop-color="#48D7E8"/><stop offset=".55" stop-color="#658CFF"/><stop offset="1" stop-color="#B27BFF"/>
+                    </linearGradient>
+                    <radialGradient id="fg-art-glow"><stop stop-color="#31BFD8" stop-opacity=".28"/><stop offset="1" stop-color="#423CCB" stop-opacity="0"/></radialGradient>
+                    <filter id="fg-art-blur"><feGaussianBlur stdDeviation="18"/></filter>
+                  </defs>
+                  <ellipse cx="332" cy="185" rx="208" ry="145" fill="url(#fg-art-glow)" filter="url(#fg-art-blur)"/>
+                  <g fill="none" stroke="url(#fg-art-stroke)" stroke-width="1.3" opacity=".56">
+                    <path d="M48 266 C126 156 194 119 266 144 S391 256 515 101"/>
+                    <path d="M30 292 C112 181 196 147 270 171 S402 286 536 132" opacity=".64"/>
+                    <path d="M57 320 C133 213 210 179 281 199 S409 315 548 163" opacity=".50"/>
+                    <path d="M93 345 C158 248 222 214 293 229 S426 339 555 198" opacity=".42"/>
+                    <path d="M123 116 C179 161 203 224 214 334" opacity=".55"/>
+                    <path d="M169 91 C221 150 245 218 251 358" opacity=".44"/>
+                    <path d="M217 77 C265 142 287 218 290 372" opacity=".42"/>
+                    <path d="M267 72 C309 142 329 219 330 366" opacity=".54"/>
+                    <path d="M317 78 C351 147 370 215 370 345" opacity=".46"/>
+                    <path d="M367 94 C398 155 417 211 414 317" opacity=".52"/>
+                    <path d="M420 119 C451 171 465 218 457 284" opacity=".45"/>
+                  </g>
+                  <g fill="none" stroke="#B7C9FF" stroke-width="1" opacity=".48">
+                    <path d="M70 178 137 126 198 164 246 112 308 149 365 105 426 143 494 91"/>
+                    <path d="M109 232 166 189 226 220 278 174 338 204 391 163 454 187 520 137"/>
+                  </g>
+                  <g fill="#A8ECFF">
+                    <circle cx="137" cy="126" r="3"/><circle cx="246" cy="112" r="2.5"/><circle cx="365" cy="105" r="3"/>
+                    <circle cx="166" cy="189" r="2.5"/><circle cx="278" cy="174" r="3"/><circle cx="391" cy="163" r="2.5"/>
+                  </g>
+                  <g transform="translate(244 97) rotate(7 82 105)">
+                    <path d="M16 12H132L157 38V201L147 195 137 201 127 195 117 201 107 195 97 201 87 195 77 201 67 195 57 201 47 195 37 201 27 195 16 201Z" fill="#0C1728" fill-opacity=".78" stroke="url(#fg-art-stroke)" stroke-width="1.8"/>
+                    <path d="M132 12V39H157" fill="#172540" stroke="url(#fg-art-stroke)" stroke-width="1.4"/>
+                    <path d="M36 71H128M36 88H112M36 111H126M36 128H91" stroke="#A5BED8" stroke-opacity=".62" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M36 155H81" stroke="#5FE1E6" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M88 155H124" stroke="#9C83FF" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M22 52H145" stroke="#55C9E8" stroke-opacity=".48"/>
+                  </g>
+                  <path d="M218 97 248 82M411 298 452 282M91 247 57 259" stroke="#79DFF0" stroke-width="1.5" opacity=".7"/>
+                  <circle cx="218" cy="97" r="3" fill="#6CDCEC"/><circle cx="452" cy="282" r="3" fill="#B18CFF"/>
+                </svg></div>'''
+            )
 
-        # Three benchmark actions form a compact side rail beside the main upload action.
-        with sample_col:
-            with st.container(key='fg-benchmark-samples'):
-                render_html(
-                    '<div class="fg-sample-heading"><span>Try a sample</span>'
-                    '<span class="fg-sample-count">3 reference receipts</span></div>'
-                )
-                if st.button('Authentic receipt', key='fg-sample-authentic', use_container_width=True,
-                             help='Load authentic GCash transaction receipt benchmark sample'):
-                    st.session_state['active_sample'] = 'authentic'
-                    st.session_state['uploader_version'] += 1
-                    st.rerun()
-                if st.button('Edited receipt', key='fg-sample-edited', use_container_width=True,
-                             help='Load digitally edited receipt sample (Amount Alteration)'):
-                    st.session_state['active_sample'] = 'edited'
-                    st.session_state['uploader_version'] += 1
-                    st.rerun()
-                if st.button('Generated receipt', key='fg-sample-generated', use_container_width=True,
-                             help='Load reference-conditioned AI diffusion receipt sample'):
-                    st.session_state['active_sample'] = 'generated'
-                    st.session_state['uploader_version'] += 1
-                    st.rerun()
-            
+    with st.container(key='fg-benchmark-samples'):
+        render_html(
+            '<div class="fg-sample-heading"><span>Try a sample</span>'
+            '<span class="fg-sample-count">3 reference receipts</span></div>'
+        )
+        sample_cols = st.columns(3, gap='small')
+        with sample_cols[0]:
+            if st.button('Authentic receipt', key='fg-sample-authentic', use_container_width=True,
+                         help='Load authentic GCash transaction receipt benchmark sample'):
+                st.session_state['active_sample'] = 'authentic'
+                st.session_state['uploader_version'] += 1
+                st.rerun()
+        with sample_cols[1]:
+            if st.button('Edited receipt', key='fg-sample-edited', use_container_width=True,
+                         help='Load digitally edited receipt sample (Amount Alteration)'):
+                st.session_state['active_sample'] = 'edited'
+                st.session_state['uploader_version'] += 1
+                st.rerun()
+        with sample_cols[2]:
+            if st.button('Generated receipt', key='fg-sample-generated', use_container_width=True,
+                         help='Load reference-conditioned AI diffusion receipt sample'):
+                st.session_state['active_sample'] = 'generated'
+                st.session_state['uploader_version'] += 1
+                st.rerun()
     # Resolve active image
     image = None
     source_label = None
