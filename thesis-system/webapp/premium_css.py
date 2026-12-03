@@ -2316,5 +2316,228 @@ div[data-testid="stSelectbox"] > div > div {
 div[data-testid="stSelectbox"] label p { color: #C6D0DB !important; }
 div[data-testid="stStatusWidget"] { background: #111821 !important; border-color: #27323E !important; }
 div[data-testid="stStatusWidget"] * { color: #B8C3CE !important; }
+
+/* ForgeGuard graphite workspace: layered ink surfaces with muted steel-blue focus. */
+:root {
+    --fg-bg: #0A1016;
+    --fg-surface: #111A23;
+    --fg-surface-muted: #16222D;
+    --fg-surface-subtle: #1B2A37;
+    --fg-border: #2B3A47;
+    --fg-border-strong: #43566A;
+    --fg-ink: #E9EEF3;
+    --fg-ink-2: #CDD7E0;
+    --fg-muted: #A4B0BC;
+    --fg-subtle: #8695A3;
+    --fg-accent: #7594AD;
+    --fg-accent-hover: #89A9C3;
+    --fg-accent-soft: #192A37;
+    --fg-accent-border: #3E566C;
+    --fg-authentic: #80BE96;
+    --fg-authentic-bg: #172B20;
+    --fg-authentic-border: #3B6246;
+    --fg-forged: #D78B92;
+    --fg-forged-bg: #2A1E22;
+    --fg-forged-border: #5B363D;
+    --fg-warning: #D2B27C;
+    --fg-warning-bg: #29251B;
+    --fg-warning-border: #51452E;
+    --fg-info: #89B7C7;
+    --fg-info-bg: #17262E;
+    --fg-info-border: #385565;
+    --fg-shadow-xs: 0 2px 8px rgba(0, 0, 0, 0.18);
+    --fg-shadow-sm: 0 8px 22px rgba(0, 0, 0, 0.2);
+    --fg-shadow-md: 0 12px 30px rgba(0, 0, 0, 0.24);
+}
+
+html, body, [class*="css"], .stApp, [data-testid="stAppViewContainer"],
+[data-testid="stMain"] {
+    color: var(--fg-ink) !important;
+    background-color: var(--fg-bg) !important;
+}
+.stApp {
+    background-image:
+        radial-gradient(ellipse 58% 36% at 7% 0%, rgba(55, 101, 139, 0.15), transparent 72%),
+        radial-gradient(ellipse 48% 40% at 96% 64%, rgba(39, 77, 108, 0.08), transparent 76%),
+        linear-gradient(180deg, #0D151D 0%, #0A1016 52%, #090F15 100%) !important;
+}
+
+.fg-topbar {
+    background:
+        radial-gradient(ellipse 42% 130% at 8% 50%, rgba(68, 124, 165, 0.16), transparent 72%),
+        linear-gradient(118deg, #14212D 0%, #111A23 58%, #142330 100%) !important;
+    border: 1px solid #2E4253 !important;
+    border-left: 2px solid #7594AD !important;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.23), inset 0 1px 0 rgba(223, 237, 247, 0.035) !important;
+}
+.fg-topbar-row { justify-content: flex-start !important; }
+.fg-brand-mark {
+    border-color: #405B70 !important;
+    box-shadow: 0 5px 16px rgba(0, 0, 0, 0.28) !important;
+}
+.fg-brand-title { color: #F0F4F1 !important; }
+.fg-topbar-subtitle { color: #B8C4CE !important; }
+
+div[data-testid="stRadio"] > div[data-testid="stRadioGroup"],
+div[data-testid="stRadio"] div[role="radiogroup"] {
+    background: #111A23 !important;
+    border: 1px solid #2D3E4D !important;
+    box-shadow: 0 5px 16px rgba(0, 0, 0, 0.16) !important;
+}
+div[data-testid="stRadio"] label[data-testid="stRadioOption"][aria-checked="true"],
+div[data-testid="stRadio"] label[data-testid="stRadioOption"][data-selected="true"],
+div[data-testid="stRadio"] label[data-testid="stRadioOption"]:has(input:checked),
+div[data-testid="stRadio"] label[data-baseweb="radio"][aria-checked="true"],
+div[data-testid="stRadio"] label[data-baseweb="radio"][data-selected="true"],
+div[data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) {
+    background: #233747 !important;
+    background-image: none !important;
+    border-color: #49657C !important;
+    color: #EDF3F7 !important;
+    box-shadow: inset 0 0 0 1px rgba(142, 174, 198, 0.14) !important;
+}
+div[data-testid="stRadio"] label[data-testid="stRadioOption"][aria-checked="true"] p,
+div[data-testid="stRadio"] label[data-testid="stRadioOption"][data-selected="true"] p,
+div[data-testid="stRadio"] label[data-testid="stRadioOption"]:has(input:checked) p,
+div[data-testid="stRadio"] label[data-baseweb="radio"][aria-checked="true"] p,
+div[data-testid="stRadio"] label[data-baseweb="radio"][data-selected="true"] p,
+div[data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) p {
+    color: #EDF3F7 !important;
+}
+div[data-testid="stRadio"] label[data-testid="stRadioOption"][aria-checked="true"]::before,
+div[data-testid="stRadio"] label[data-testid="stRadioOption"][data-selected="true"]::before,
+div[data-testid="stRadio"] label[data-testid="stRadioOption"]:has(input:checked)::before,
+div[data-testid="stRadio"] label[data-baseweb="radio"][aria-checked="true"]::before,
+div[data-testid="stRadio"] label[data-baseweb="radio"][data-selected="true"]::before,
+div[data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked)::before {
+    background-color: #A9C2D4 !important;
+}
+
+div[data-testid="stFileUploader"] {
+    background: linear-gradient(145deg, #14202A, #111A23) !important;
+    border-color: #2D3E4D !important;
+    border-top: 2px solid #54718A !important;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18) !important;
+}
+div[data-testid="stFileUploader"] label[data-testid="stWidgetLabel"] p { color: #E7EFEA !important; }
+div[data-testid="stFileUploader"] section[data-testid="stFileUploaderDropzone"] {
+    background: #0F1720 !important;
+    border-color: #3A5063 !important;
+}
+div[data-testid="stFileUploader"] section[data-testid="stFileUploaderDropzone"]:hover {
+    background: #15212C !important;
+    border-color: #607B92 !important;
+}
+div[data-testid="stFileUploader"] div[data-testid="stFileUploaderDropzoneInstructions"] span,
+div[data-testid="stFileUploader"] div[data-testid="stFileUploaderDropzoneInstructions"] small { color: #A9B7AE !important; }
+div[data-testid="stFileUploader"] button[data-testid="stBaseButton-secondary"] {
+    background: #385D7A !important;
+    border-color: #4D6E87 !important;
+    color: #F0F5F1 !important;
+    box-shadow: none !important;
+}
+div[data-testid="stFileUploader"] button[data-testid="stBaseButton-secondary"]:hover {
+    background: #466D8B !important;
+    border-color: #6686A0 !important;
+}
+
+div[data-testid="stButton"] button {
+    background: #141D26 !important;
+    border-color: #2E404F !important;
+    color: #D7E0E7 !important;
+    box-shadow: none !important;
+}
+div[data-testid="stButton"] button:hover {
+    background: #1B2A36 !important;
+    border-color: #4A6479 !important;
+    color: #F0F4F7 !important;
+    box-shadow: 0 4px 14px rgba(29, 55, 75, 0.22) !important;
+    transform: translateY(-1px) !important;
+}
+div[data-testid="stHorizontalBlock"]:has(> div[data-testid="stColumn"]:nth-child(3)) > div[data-testid="stColumn"] button,
+div[data-testid="stHorizontalBlock"]:has(> div[data-testid="column"]:nth-child(3)) > div[data-testid="column"] button {
+    background: #141D26 !important;
+    border-left: 2px solid #3B5061 !important;
+}
+
+.fg-ready-card, .fg-panel, .fg-chart-card, .fg-result-card {
+    background: linear-gradient(145deg, #14202A 0%, #111A23 100%) !important;
+    border-color: #2D3E4D !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.17) !important;
+}
+.fg-ready-card { border-left: 2px solid #718FA7 !important; }
+.fg-ready-title, .fg-panel-title, .fg-chart-title, .fg-section-title { color: #E9EEF3 !important; }
+.fg-ready-desc, .fg-panel-subtitle, .fg-chart-hint, .fg-chart-insight { color: #A7B4BF !important; }
+.fg-spec-chip, .fg-spec-chip-blue, .fg-spec-chip-teal, .fg-spec-chip-navy,
+.fg-guide-item, .fg-cm-note {
+    background: #18242E !important;
+    border-color: #334553 !important;
+    color: #C7D2DB !important;
+}
+.fg-scope-note, .fg-scope-disclaimer {
+    background: #101820 !important;
+    border-color: #2D3E4B !important;
+    color: #A8B5C0 !important;
+}
+.fg-divider-label { color: #98A9B7 !important; }
+.fg-divider-line { background: #314553 !important; }
+.fg-advisory-tag { background: #29251B !important; border-color: #51452E !important; color: #D6BE8F !important; }
+.fg-advisory-text { color: #C6B894 !important; }
+
+.fg-chart-legend { color: #A9B6C1 !important; }
+.fg-signal-key { color: #A9B6C1 !important; }
+.fg-signal-key-accuracy > span { background: #829BAF !important; }
+.fg-signal-key-fast > span { background: #88A7BC !important; }
+.fg-signal-key-mid > span { background: #6E899C !important; }
+.fg-signal-key-slow > span { background: #536D80 !important; }
+.fg-chart-subpanel { border-top-color: #405565 !important; }
+.fg-fill-acc { background: #829BAF !important; background-image: none !important; }
+.fg-fill-acc-mid { background: #6E8799 !important; background-image: none !important; }
+.fg-fill-acc-low { background: #566E7E !important; background-image: none !important; }
+.fg-fill-fast { background: #88A7BC !important; background-image: none !important; }
+.fg-fill-mid { background: #6E899C !important; background-image: none !important; }
+.fg-fill-slow { background: #536D80 !important; background-image: none !important; }
+.fg-val-acc { color: #B0C3D0 !important; }
+.fg-val-fast { color: #B5CBD8 !important; }
+.fg-val-mid { color: #9FB6C6 !important; }
+.fg-val-slow { color: #9EAFBB !important; }
+.fg-chart-hint-acc, .fg-chart-hint-lat { color: #9BAEBC !important; }
+
+.fg-metrics-table, .fg-log-table, .fg-cm-table { background: #111A23 !important; color: #CDD7E0 !important; }
+.fg-metrics-table th, .fg-log-table th {
+    background: #192632 !important;
+    border-color: #334755 !important;
+}
+.fg-metrics-table td, .fg-log-table td {
+    background: #111A23 !important;
+    border-color: #2D3D4A !important;
+    color: #CDD7E0 !important;
+}
+.fg-metrics-table tbody tr:nth-child(even) td,
+.fg-log-table tbody tr:nth-child(even) td { background: #16212B !important; }
+.fg-metrics-table tbody tr:hover td,
+.fg-log-table tbody tr:hover td { background: #1A2833 !important; }
+.fg-metric-top {
+    color: #C5D7E2 !important;
+    background: #1A2A36 !important;
+    border-color: #3D586B !important;
+}
+.fg-metric-fast, .fg-delta-pos { color: #A7C2D4 !important; }
+.fg-metric-slow, .fg-delta-zero { color: #C2CDD6 !important; }
+div[data-testid="stExpander"] { background: #111A23 !important; border-color: #2D3D4A !important; }
+div[data-testid="stExpander"] summary,
+div[data-testid="stExpander"] [data-testid="stExpanderDetails"] {
+    background: #16212B !important;
+    color: #D2DCE4 !important;
+    border-color: #2D3D4A !important;
+}
+div[data-testid="stSelectbox"] > div > div {
+    background: #111A23 !important;
+    border-color: #40586C !important;
+    color: #E9EEF3 !important;
+}
+div[data-testid="stSelectbox"] label p { color: #C1CCD6 !important; }
+div[data-testid="stStatusWidget"] { background: #111A23 !important; border-color: #2D3D4A !important; }
+div[data-testid="stStatusWidget"] * { color: #B9C5CE !important; }
 </style>
 """

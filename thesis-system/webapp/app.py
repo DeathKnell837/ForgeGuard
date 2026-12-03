@@ -576,7 +576,6 @@ render_html(
             <div class="fg-topbar-subtitle">Receipt or Deceit: A Cross-Architecture Analysis of Convolutional Neural Network Models in Detecting Forged Digital Transaction Receipts</div>
           </div>
         </div>
-        <div class="fg-topbar-badge">NDMC BSCS Thesis 2026</div>
       </div>
     </div>
     '''
@@ -962,7 +961,6 @@ if page == 'Classify a Receipt':
                   <div class="fg-scope-disclaimer">
                     Forensic Delimitation: Classifies image manipulation and compression artifacts using Error Level Analysis (ELA) and Convolutional Neural Networks. Does not connect to or verify financial records on GCash or banking servers.
                   </div>
-                  <div class="fg-credit-line">NDMC BSCS Thesis 2026 &bull; Ungab &amp; Bacanto &bull; Adviser: Ms. Doris Ann Mariano</div>
                 </div>
                 '''
             )
@@ -989,7 +987,6 @@ if page == 'Classify a Receipt':
               <div class="fg-scope-disclaimer">
                 Forensic Delimitation: Classifies image manipulation artifacts using Error Level Analysis (ELA) and Convolutional Neural Networks. Does not connect to or verify financial records on GCash servers.
               </div>
-              <div class="fg-credit-line">NDMC BSCS Thesis 2026 &bull; Ungab &amp; Bacanto &bull; Adviser: Ms. Doris Ann Mariano</div>
             </div>
             '''
         )
@@ -1475,7 +1472,6 @@ elif page == 'Model Comparison':
               <div class="fg-scope-disclaimer">
                 Forensic Delimitation: Classifies image manipulation and compression artifacts using Error Level Analysis (ELA) and Convolutional Neural Networks. Does not connect to or verify financial records on GCash or banking servers.
               </div>
-              <div class="fg-credit-line">NDMC BSCS Thesis 2026 &bull; Ungab &amp; Bacanto &bull; Adviser: Ms. Doris Ann Mariano</div>
             </div>
             '''
         )
