@@ -2,11 +2,8 @@
 <defs>
   <radialGradient id="cyan"><stop stop-color="#21C8E8" stop-opacity=".34"/><stop offset=".58" stop-color="#1B9ED0" stop-opacity=".14"/><stop offset="1" stop-color="#0A1020" stop-opacity="0"/></radialGradient>
   <radialGradient id="violet"><stop stop-color="#7756E9" stop-opacity=".28"/><stop offset=".62" stop-color="#5344B7" stop-opacity=".12"/><stop offset="1" stop-color="#0A1020" stop-opacity="0"/></radialGradient>
-  <linearGradient id="shard" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#27C2DD" stop-opacity=".17"/><stop offset=".48" stop-color="#407EE2" stop-opacity=".13"/><stop offset="1" stop-color="#A05BEA" stop-opacity=".17"/></linearGradient>
   <filter id="soft"><feGaussianBlur stdDeviation="76"/></filter>
 </defs>
 <ellipse cx="220" cy="220" rx="690" ry="500" fill="url(#cyan)" filter="url(#soft)"/>
 <ellipse cx="1710" cy="265" rx="670" ry="540" fill="url(#violet)" filter="url(#soft)"/>
-<path d="M1115 0H1920V1080H1505C1640 835 1659 623 1504 477C1374 354 1214 211 1115 0Z" fill="url(#shard)" opacity=".32"/>
-<path d="M1598 0H1920V630C1778 540 1698 425 1665 286C1637 165 1611 72 1598 0Z" fill="url(#shard)" opacity=".2"/>
 </svg>

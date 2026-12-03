@@ -627,32 +627,33 @@ if page == 'Classify a Receipt':
                 '''<div class="fg-forensic-art" aria-hidden="true">
                 <svg viewBox="0 0 560 380" role="presentation" xmlns="http://www.w3.org/2000/svg">
                   <defs>
-                    <linearGradient id="fg-art-stroke" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#3DD5E5"/><stop offset=".58" stop-color="#5E9BFF"/><stop offset="1" stop-color="#AB78FF"/></linearGradient>
-                    <linearGradient id="fg-paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#233C5D"/><stop offset="1" stop-color="#111A32"/></linearGradient>
-                    <linearGradient id="fg-beam" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#32D6E7" stop-opacity="0"/><stop offset=".22" stop-color="#32D6E7"/><stop offset=".72" stop-color="#9D83FF"/><stop offset="1" stop-color="#9D83FF" stop-opacity="0"/></linearGradient>
-                    <radialGradient id="fg-art-glow"><stop stop-color="#36CDE5" stop-opacity=".35"/><stop offset=".54" stop-color="#5559E8" stop-opacity=".21"/><stop offset="1" stop-color="#423CCB" stop-opacity="0"/></radialGradient>
-                    <filter id="fg-art-blur"><feGaussianBlur stdDeviation="27"/></filter>
-                    <filter id="fg-paper-shadow" x="-.5" y="-.35" width="2" height="1.8"><feDropShadow dx="0" dy="20" stdDeviation="18" flood-color="#030817" flood-opacity=".52"/></filter>
-                    <clipPath id="fg-slip-clip"><path d="M184 49H326L351 74V308L338 300 325 308 312 300 299 308 286 300 273 308 260 300 247 308 234 300 221 308 208 300 195 308 184 300Z"/></clipPath>
+                    <linearGradient id="fg-paper" x1="0" y1="0" x2=".92" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#EAF2FB"/></linearGradient>
+                    <linearGradient id="fg-gcash-blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1677F9"/><stop offset="1" stop-color="#0752D4"/></linearGradient>
+                    <radialGradient id="fg-art-glow"><stop stop-color="#43CBE5" stop-opacity=".38"/><stop offset=".56" stop-color="#6256E8" stop-opacity=".19"/><stop offset="1" stop-color="#423CCB" stop-opacity="0"/></radialGradient>
+                    <filter id="fg-art-blur"><feGaussianBlur stdDeviation="30"/></filter>
+                    <filter id="fg-paper-shadow" x="-.5" y="-.35" width="2" height="1.9"><feDropShadow dx="0" dy="22" stdDeviation="17" flood-color="#030817" flood-opacity=".48"/></filter>
+                    <clipPath id="fg-slip-clip"><rect x="167" y="27" width="226" height="326" rx="17"/></clipPath>
                   </defs>
-                  <ellipse cx="298" cy="190" rx="226" ry="158" fill="url(#fg-art-glow)" filter="url(#fg-art-blur)"/>
-                  <path d="M67 283C130 224 180 184 236 166C298 146 366 152 492 91L508 132C414 201 360 237 296 252C224 268 157 278 82 328Z" fill="url(#fg-art-stroke)" opacity=".13"/>
-                  <path d="M392 63L499 115L457 166L379 122Z" fill="#6597FF" opacity=".1"/>
-                  <g transform="rotate(5 269 178)" filter="url(#fg-paper-shadow)">
-                    <path d="M184 49H326L351 74V308L338 300 325 308 312 300 299 308 286 300 273 308 260 300 247 308 234 300 221 308 208 300 195 308 184 300Z" fill="url(#fg-paper)" stroke="url(#fg-art-stroke)" stroke-opacity=".88" stroke-width="1.6"/>
-                    <path d="M326 49V75H351" fill="#31496C" stroke="#7DB6FF" stroke-opacity=".64" stroke-width="1.3"/>
+                  <ellipse cx="285" cy="188" rx="222" ry="158" fill="url(#fg-art-glow)" filter="url(#fg-art-blur)"/>
+                  <g transform="rotate(-3 280 190)" filter="url(#fg-paper-shadow)">
+                    <rect x="167" y="27" width="226" height="326" rx="17" fill="url(#fg-paper)"/>
+                    <path d="M184 27H376A17 17 0 0 1 393 44V91H167V44A17 17 0 0 1 184 27Z" fill="url(#fg-gcash-blue)"/>
                     <g clip-path="url(#fg-slip-clip)">
-                      <rect x="208" y="100" width="78" height="5" rx="2.5" fill="#D9E7F5" opacity=".82"/>
-                      <rect x="208" y="122" width="115" height="4" rx="2" fill="#9EB4CF" opacity=".67"/>
-                      <rect x="208" y="141" width="96" height="4" rx="2" fill="#9EB4CF" opacity=".59"/>
-                      <rect x="208" y="160" width="112" height="4" rx="2" fill="#9EB4CF" opacity=".52"/>
-                      <rect x="205" y="185" width="126" height="8" rx="4" fill="url(#fg-beam)" class="fg-scan-beam" opacity=".95"/>
-                      <rect x="208" y="223" width="45" height="6" rx="3" fill="#4DE0DB"/>
-                      <rect x="262" y="223" width="53" height="6" rx="3" fill="#A88BFF"/>
-                      <rect x="208" y="249" width="101" height="3" rx="1.5" fill="#9EB4CF" opacity=".42"/>
+                      <text x="189" y="68" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="-.7">GCash</text>
+                      <circle cx="364" cy="59" r="14" fill="#FFFFFF" fill-opacity=".24" class="fg-verified-pulse"/>
+                      <path d="m358 59 4 4 8-9" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                      <text x="190" y="120" fill="#6C7F99" font-family="Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="1.1">PAYMENT SENT</text>
+                      <text x="190" y="149" fill="#173257" font-family="Arial, sans-serif" font-size="16" font-weight="600">Sent via GCash</text>
+                      <text x="190" y="184" fill="#7587A0" font-family="Arial, sans-serif" font-size="9" font-weight="700" letter-spacing="1.1">AMOUNT</text>
+                      <text x="190" y="220" fill="#11284A" font-family="Arial, sans-serif" font-size="31" font-weight="700" letter-spacing="-.9">₱170.00</text>
+                      <rect x="190" y="239" width="180" height="1" fill="#D5DFEB"/>
+                      <text x="190" y="263" fill="#7B8DA5" font-family="Arial, sans-serif" font-size="8.5" font-weight="700" letter-spacing=".9">RECIPIENT</text>
+                      <text x="190" y="281" fill="#233A5A" font-family="Arial, sans-serif" font-size="11.5" font-weight="600">XA•••E LE•••E C.</text>
+                      <text x="190" y="305" fill="#7B8DA5" font-family="Arial, sans-serif" font-size="8.5" font-weight="700" letter-spacing=".9">REFERENCE</text>
+                      <text x="190" y="323" fill="#233A5A" font-family="Arial, sans-serif" font-size="11" font-weight="600">1032 8661 24797</text>
+                      <text x="190" y="340" fill="#8393A9" font-family="Arial, sans-serif" font-size="9">21 Sep 2025 · 4:08 PM</text>
                     </g>
                   </g>
-                  <g class="fg-art-spark"><circle cx="132" cy="141" r="4" fill="#55DDEB"/><circle cx="430" cy="276" r="3.5" fill="#AE92FF"/><rect x="431" y="179" width="7" height="7" rx="2" fill="#6DAEFF"/></g>
                 </svg></div>'''
             )
 
