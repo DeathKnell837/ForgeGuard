@@ -988,7 +988,7 @@ if page == 'Classify a Receipt':
             <div class="fg-ready-card">
               <div class="fg-ready-copyblock">
                 <div class="fg-ready-title">Forensic Analysis Engine Ready</div>
-                <div class="fg-ready-desc">Upload a GCash transaction receipt above or select a benchmark sample to execute multi-architecture CNN evaluation.</div>
+                <div class="fg-ready-desc">Upload a GCash transaction receipt above or select a benchmark sample to execute multi‑architecture CNN evaluation.</div>
               </div>
               <div class="fg-spec-row">
                 <span class="fg-spec-chip fg-spec-chip-blue"><b>224×224</b><small>ELA TARGET</small></span>

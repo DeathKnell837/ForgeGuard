@@ -2951,7 +2951,7 @@ div[data-testid="stFileUploader"] button[data-testid="stBaseButton-secondary"]:h
 #root .stApp .st-key-fg-sample-authentic button,
 #root .stApp .st-key-fg-sample-edited button,
 #root .stApp .st-key-fg-sample-generated button {
-    min-height:40px !important; padding:7px 26px !important; color:#D5E1EF !important;
+    min-height:40px !important; padding:7px 0 !important; color:#D5E1EF !important;
     text-align:left !important; font-size:13px !important; background:transparent !important;
     background-color:transparent !important; background-image:none !important;
     border:0 !important; border-radius:0 !important; box-shadow:none !important;
@@ -2962,7 +2962,8 @@ div[data-testid="stFileUploader"] button[data-testid="stBaseButton-secondary"]:h
 #root .stApp .st-key-fg-sample-authentic button::after,
 #root .stApp .st-key-fg-sample-edited button::after,
 #root .stApp .st-key-fg-sample-generated button::after {
-    content:"↗" !important; color:#8CAED8 !important; font-size:14px !important;
+    position:static !important; right:auto !important; top:auto !important; margin-left:8px !important;
+    content:"↗" !important; color:#8CAED8 !important; font-size:14px !important; transform:none !important;
 }
 #root .stApp .st-key-fg-sample-authentic button:hover,
 #root .stApp .st-key-fg-sample-edited button:hover,
@@ -3029,7 +3030,7 @@ div[data-testid="stFileUploader"] button[data-testid="stBaseButton-secondary"]:h
 .fg-metrics-table tbody tr:hover td { background:rgba(87,150,204,.09) !important; }
 .fg-section-title { color:#EEF3FC !important; letter-spacing:-.015em !important; }
 .fg-ready-card {
-    display:grid !important; grid-template-columns:minmax(300px,.9fr) minmax(0,1.6fr) !important;
+    display:grid !important; grid-template-columns:minmax(0,1.05fr) minmax(0,1.5fr) !important;
     align-items:center !important; gap:24px !important; width:100% !important;
     margin:12px 0 8px !important; padding:14px 2px !important;
     border:0 !important; border-top:1px solid rgba(108,167,220,.30) !important; border-bottom:1px solid rgba(132,119,205,.24) !important;
