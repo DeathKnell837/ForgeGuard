@@ -598,38 +598,46 @@ if page == 'Classify a Receipt':
 
     uploader_key = f"receipt_uploader_{st.session_state['uploader_version']}"
     
-    upload_col, sample_col = st.columns([1.45, 0.95], gap='large')
-    with upload_col:
-        uploaded = st.file_uploader(
-            'Upload a GCash downloadable transaction receipt',
-            type=['png', 'jpg', 'jpeg', 'webp'],
-            key=uploader_key,
-            help='Drag and drop or browse for a downloadable GCash transaction receipt.'
-        )
-        render_html('<div class="fg-scope-note">Downloadable GCash receipts only</div>')
-
-    # Three benchmark actions form a compact side rail beside the main upload action.
-    with sample_col:
-        with st.container(key='fg-benchmark-samples'):
+    with st.container(key='fg-analysis-hero'):
+        upload_col, sample_col = st.columns([1.45, 0.95], gap='large')
+        with upload_col:
             render_html(
-                '<div class="fg-sample-heading"><span>Try a sample</span>'
-                '<span class="fg-sample-count">3 reference receipts</span></div>'
+                '<div class="fg-hero-heading">'
+                '<span class="fg-hero-kicker">IMAGE FORENSICS</span>'
+                '<div class="fg-hero-title">Inspect a receipt</div>'
+                '<div class="fg-hero-copy">Check for signs of editing across three CNN models.</div>'
+                '</div>'
             )
-            if st.button('Authentic receipt', key='fg-sample-authentic', use_container_width=True,
-                         help='Load authentic GCash transaction receipt benchmark sample'):
-                st.session_state['active_sample'] = 'authentic'
-                st.session_state['uploader_version'] += 1
-                st.rerun()
-            if st.button('Edited receipt', key='fg-sample-edited', use_container_width=True,
-                         help='Load digitally edited receipt sample (Amount Alteration)'):
-                st.session_state['active_sample'] = 'edited'
-                st.session_state['uploader_version'] += 1
-                st.rerun()
-            if st.button('Generated receipt', key='fg-sample-generated', use_container_width=True,
-                         help='Load reference-conditioned AI diffusion receipt sample'):
-                st.session_state['active_sample'] = 'generated'
-                st.session_state['uploader_version'] += 1
-                st.rerun()
+            uploaded = st.file_uploader(
+                'Upload a GCash receipt',
+                type=['png', 'jpg', 'jpeg', 'webp'],
+                key=uploader_key,
+                help='Drag and drop or browse for a downloadable GCash transaction receipt.'
+            )
+            render_html('<div class="fg-scope-note">Downloadable GCash receipts only</div>')
+
+        # Three benchmark actions form a compact side rail beside the main upload action.
+        with sample_col:
+            with st.container(key='fg-benchmark-samples'):
+                render_html(
+                    '<div class="fg-sample-heading"><span>Try a sample</span>'
+                    '<span class="fg-sample-count">3 reference receipts</span></div>'
+                )
+                if st.button('Authentic receipt', key='fg-sample-authentic', use_container_width=True,
+                             help='Load authentic GCash transaction receipt benchmark sample'):
+                    st.session_state['active_sample'] = 'authentic'
+                    st.session_state['uploader_version'] += 1
+                    st.rerun()
+                if st.button('Edited receipt', key='fg-sample-edited', use_container_width=True,
+                             help='Load digitally edited receipt sample (Amount Alteration)'):
+                    st.session_state['active_sample'] = 'edited'
+                    st.session_state['uploader_version'] += 1
+                    st.rerun()
+                if st.button('Generated receipt', key='fg-sample-generated', use_container_width=True,
+                             help='Load reference-conditioned AI diffusion receipt sample'):
+                    st.session_state['active_sample'] = 'generated'
+                    st.session_state['uploader_version'] += 1
+                    st.rerun()
             
     # Resolve active image
     image = None

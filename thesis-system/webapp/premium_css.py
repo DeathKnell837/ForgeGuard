@@ -2782,5 +2782,112 @@ html, body { background-color: #0D141D !important; }
 .fg-fill-fast { background: #B9D5E2 !important; background-image: none !important; }
 .fg-fill-mid { background: #89ABC0 !important; background-image: none !important; }
 .fg-fill-slow { background: #5E8097 !important; background-image: none !important; }
+/* A fuller indigo canvas with cool light and a restrained technical grid. */
+[data-testid="stMainBlockContainer"] { max-width: 1320px !important; }
+.stApp {
+    background-color: #0A1020 !important;
+    background-image:
+        radial-gradient(ellipse 58% 48% at 10% 1%, rgba(25,132,190,.34), transparent 72%),
+        radial-gradient(ellipse 48% 44% at 91% 8%, rgba(105,76,196,.26), transparent 76%),
+        radial-gradient(ellipse 54% 52% at 48% 100%, rgba(30,73,128,.17), transparent 78%),
+        linear-gradient(rgba(123,167,218,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(123,167,218,.035) 1px, transparent 1px),
+        linear-gradient(145deg, #101A2B 0%, #0D1524 52%, #0A1020 100%) !important;
+    background-size: auto, auto, auto, 52px 52px, 52px 52px, cover !important;
+    background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat, no-repeat !important;
+    background-attachment: fixed !important;
+}
+
+/* One atmospheric hero unites upload and benchmark actions. */
+.st-key-fg-analysis-hero {
+    position: relative !important; isolation: isolate !important; overflow: hidden !important;
+    margin: 18px 0 22px !important; padding: 25px 28px 22px !important;
+    border: 1px solid rgba(111,164,211,.34) !important; border-radius: 20px !important;
+    background: linear-gradient(128deg, rgba(20,39,63,.96), rgba(16,27,47,.94) 56%, rgba(30,25,58,.92)) !important;
+    box-shadow: 0 24px 68px rgba(0,0,0,.3), inset 0 1px 0 rgba(191,222,247,.08) !important;
+}
+.st-key-fg-analysis-hero::before {
+    position: absolute; z-index: -1; top: -55%; right: -8%; width: 68%; height: 180%;
+    background: radial-gradient(ellipse at 28% 44%, rgba(29,171,216,.30), transparent 42%),
+                radial-gradient(ellipse at 72% 38%, rgba(117,91,226,.28), transparent 50%);
+    content: ""; filter: blur(16px); pointer-events: none;
+}
+.st-key-fg-analysis-hero::after {
+    position: absolute; z-index: -1; top: 0; right: 0; width: 45%; height: 100%;
+    background-image: radial-gradient(circle, rgba(151,198,238,.52) 1px, transparent 1.5px);
+    background-size: 24px 24px; content: "";
+    mask-image: linear-gradient(90deg, transparent, rgba(0,0,0,.8)); opacity: .24; pointer-events: none;
+}
+.st-key-fg-analysis-hero > div[data-testid="stHorizontalBlock"],
+.st-key-fg-analysis-hero [data-testid="stColumn"] { position: relative; z-index: 1; background: transparent !important; }
+.fg-hero-heading { margin: 0 0 17px; }
+.fg-hero-kicker { display: block; margin-bottom: 7px; color: #76CDE4; font: 600 10px/1.3 'JetBrains Mono', monospace; letter-spacing: .17em; }
+.fg-hero-title { color: #F4F7FB; font-size: 26px; font-weight: 750; letter-spacing: -.04em; line-height: 1.1; }
+.fg-hero-copy { margin-top: 6px; color: #A8BBD0; font-size: 13px; }
+.st-key-fg-benchmark-samples { border-left-color: rgba(130,157,220,.42) !important; }
+.fg-sample-heading > span:first-child { color: #E7EAF6 !important; }
+.fg-sample-count { color: #A6A3D1 !important; }
+.st-key-fg-benchmark-samples div[data-testid="stButton"] button { border-bottom-color: rgba(133,153,194,.2) !important; color: #D5DEEC !important; }
+.st-key-fg-benchmark-samples div[data-testid="stButton"] button::after { color: #86B9DB !important; }
+.st-key-fg-benchmark-samples .st-key-fg-sample-generated div[data-testid="stButton"] button::before { background: #8E9AE9 !important; }
+
+/* Stronger cool color on the primary upload action. */
+div[data-testid="stFileUploader"] section[data-testid="stFileUploaderDropzone"] {
+    background: linear-gradient(135deg, rgba(25,54,84,.82), rgba(17,32,54,.62)) !important;
+    border: 1px dashed rgba(103,181,224,.62) !important; border-radius: 13px !important;
+    box-shadow: inset 0 1px 0 rgba(187,224,248,.06) !important;
+}
+div[data-testid="stFileUploader"] button[data-testid="stBaseButton-secondary"] {
+    background: linear-gradient(125deg, #288DC5, #4B68D0) !important;
+    border: 1px solid rgba(124,190,236,.45) !important; border-radius: 9px !important;
+    box-shadow: 0 7px 20px rgba(45,117,197,.26) !important; color: #F7FBFF !important;
+}
+div[data-testid="stFileUploader"] button[data-testid="stBaseButton-secondary"]:hover {
+    background: linear-gradient(125deg, #39A7DA, #627BE0) !important;
+    box-shadow: 0 9px 26px rgba(52,137,218,.34) !important;
+}
+.fg-topbar { position: relative !important; padding-bottom: 17px !important; }
+.fg-topbar::after {
+    position: absolute; right: 0; bottom: 0; left: 0; height: 1px;
+    background: linear-gradient(90deg, rgba(70,185,220,.55), rgba(112,97,205,.28) 58%, transparent 96%);
+    content: "";
+}
+.fg-brand-mark {
+    border: 1px solid rgba(102,176,225,.55) !important; border-radius: 14px !important;
+    background: linear-gradient(145deg, rgba(26,49,80,.88), rgba(34,31,67,.76)) !important;
+    box-shadow: 0 0 34px rgba(42,160,207,.2), 0 10px 28px rgba(0,0,0,.28) !important;
+}
+
+/* One polished analytics surface; its chart columns remain open inside. */
+.fg-chart-card {
+    position: relative !important; overflow: hidden !important;
+    background: radial-gradient(ellipse 55% 70% at 97% 0%, rgba(88,91,192,.16), transparent 74%),
+                linear-gradient(132deg, rgba(19,34,55,.95), rgba(17,25,43,.94)) !important;
+    border: 1px solid rgba(93,149,197,.32) !important; border-radius: 18px !important;
+    box-shadow: 0 22px 56px rgba(0,0,0,.26), inset 0 1px 0 rgba(172,210,239,.06) !important;
+    padding: 24px 27px !important;
+}
+.fg-chart-subpanel + .fg-chart-subpanel { border-left-color: rgba(111,148,202,.34) !important; }
+.fg-chart-legend { gap: 17px !important; }
+.fg-signal-key { color: #C8D6E5 !important; }
+.fg-signal-key-accuracy > span { background: #55BED8 !important; }
+.fg-signal-key-fast > span { background: #B9E6F2 !important; }
+.fg-signal-key-mid > span { background: #738FE1 !important; }
+.fg-signal-key-slow > span { background: #7974D1 !important; }
+.fg-fill-acc, .fg-fill-acc-mid, .fg-fill-acc-low { background: #55BED8 !important; background-image: none !important; }
+.fg-fill-fast { background: #B9E6F2 !important; background-image: none !important; }
+.fg-fill-mid { background: #738FE1 !important; background-image: none !important; }
+.fg-fill-slow { background: #7974D1 !important; background-image: none !important; }
+.fg-val-acc { color: #A6E0EC !important; }
+.fg-val-fast { color: #D5F1F7 !important; }
+.fg-val-mid { color: #AFC1F3 !important; }
+.fg-val-slow { color: #B5B2EF !important; }
+@media (max-width: 760px) {
+    [data-testid="stMainBlockContainer"] { max-width: 100% !important; padding-left: 14px !important; padding-right: 14px !important; }
+    .st-key-fg-analysis-hero { padding: 18px 16px !important; border-radius: 16px !important; }
+    .fg-hero-title { font-size: 23px; }
+    .fg-chart-card { padding: 18px 15px !important; border-radius: 15px !important; }
+    .st-key-fg-analysis-hero::after { width: 75%; opacity: .15; }
+}
 </style>
 """
