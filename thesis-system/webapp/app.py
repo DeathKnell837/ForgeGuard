@@ -586,8 +586,14 @@ _logo_html = (
     '</svg>'
 )
 
+_bokeh_html = (
+    '<div class="fg-bokeh-field" aria-hidden="true">'
+    + ''.join(f'<span class="fg-bokeh-orb fg-bokeh-{i}"></span>' for i in range(1, 9))
+    + '</div>'
+)
 render_html(
     f'''
+    {_bokeh_html}
     <div class="fg-topbar">
       <div class="fg-topbar-row">
         <div class="fg-brand-wrap">
@@ -695,7 +701,6 @@ if page == 'Classify a Receipt':
                 render_html(
                     f'''
                     <div class="fg-sample-banner">
-                      <span class="fg-banner-dot" aria-hidden="true"></span>
                       <span><strong>Active Benchmark Sample:</strong> {source_label}</span>
                     </div>
                     '''
@@ -712,7 +717,6 @@ if page == 'Classify a Receipt':
                 render_html(
                     f'''
                     <div class="fg-sample-banner fg-sample-banner-upload">
-                      <span class="fg-banner-dot" aria-hidden="true"></span>
                       <span><strong>Active Upload:</strong> {source_label}</span>
                     </div>
                     '''
@@ -746,24 +750,19 @@ if page == 'Classify a Receipt':
             else:
                 models_bundle = load_all_models()
                 scan_slot = st.empty()
+                _eq_palette = ('fg-eq-cyan', 'fg-eq-blue', 'fg-eq-violet')
+                _eq_bars_html = ''.join(
+                    f'<span class="fg-eq-bar {_eq_palette[i % 3]}" style="height:{16 + ((i * 13) % 24)}px;--eq-dur:{0.85 + ((i * 19) % 7) * 0.14:.2f}s;--eq-delay:{i * 0.055:.2f}s;"></span>'
+                    for i in range(24)
+                )
                 with scan_slot.container():
                     render_html(
-                        '''
+                        f'''
                         <div class="fg-scan-hud" role="status" aria-live="polite">
-                          <div class="fg-scan-viewport" aria-hidden="true">
-                            <div class="fg-scan-grid"></div>
-                            <div class="fg-scan-beam"></div>
-                          </div>
                           <div class="fg-scan-copy">
-                            <div class="fg-scan-kicker"><span class="fg-live-dot" aria-hidden="true"></span>FORENSIC PIPELINE ACTIVE</div>
                             <div class="fg-scan-title">Executing forensic ELA extraction and multi-CNN inference...</div>
-                            <div class="fg-scan-stages">
-                              <span class="fg-stage-pill fg-stage-1">Q=90 ELA Transform</span>
-                              <span class="fg-stage-pill fg-stage-2">Basic CNN</span>
-                              <span class="fg-stage-pill fg-stage-3">MobileNetV2</span>
-                              <span class="fg-stage-pill fg-stage-4">ResNet50</span>
-                            </div>
                           </div>
+                          <div class="fg-eq-wave" aria-hidden="true">{_eq_bars_html}</div>
                         </div>
                         '''
                     )
@@ -778,7 +777,7 @@ if page == 'Classify a Receipt':
             
             model_info = get_model_info()
             
-            col1, col2 = st.columns([0.44, 0.56], gap="large")
+            col1, col2 = st.columns([0.38, 0.62], gap="large")
             with col1:
                 with st.container(key='fg-exhibit-stage'):
                     tab_orig, tab_ela, tab_heat = st.tabs(["Original Exhibit", "ELA Residual Matrix", "Tamper Heatmap"])
@@ -795,103 +794,51 @@ if page == 'Classify a Receipt':
                 render_html(
                     '''
                     <div class="fg-exhibit-meta">
-                      <div class="fg-exhibit-stat"><span class="fg-exhibit-stat-val fg-stat-cyan">224 &times; 224 px</span><span class="fg-exhibit-stat-lbl">ELA TRANSFORM TARGET</span></div>
-                      <div class="fg-exhibit-stat"><span class="fg-exhibit-stat-val fg-stat-teal">0.50</span><span class="fg-exhibit-stat-lbl">SIGMOID THRESHOLD (&ge; 0.5 FORGED)</span></div>
+                      <div>Input Target: 224 &times; 224 px (ELA Transform)</div>
+                      <div>Decision Threshold: 0.50 (Sigmoid &ge; 0.5 &rarr; Forged)</div>
                     </div>
                     '''
                 )
                 
             with col2:
-                auth_votes = sum(1 for r in results.values() if r.get('verdict') == 'Authentic')
-                forged_votes = sum(1 for r in results.values() if r.get('verdict') == 'Forged')
-                total_models = len(results)
-                total_ms = sum(float(r.get('latency_ms', 0.0)) for r in results.values())
-                if forged_votes > auth_votes:
-                    consensus_cls = 'forged'
-                    consensus_label = 'Unanimous Forged' if forged_votes == total_models else 'Forged Majority'
-                elif auth_votes > forged_votes:
-                    consensus_cls = 'authentic'
-                    consensus_label = 'Unanimous Authentic' if auth_votes == total_models else 'Authentic Majority'
-                else:
-                    consensus_cls = 'neutral'
-                    consensus_label = 'Split Evaluation'
-
-                render_html(
-                    f'''
-                    <div class="fg-consensus-bar fg-consensus-{consensus_cls}">
-                      <div class="fg-consensus-left">
-                        <span class="fg-verdict-pill fg-consensus-pill fg-verdict-pill-{consensus_cls}"><span class="fg-verdict-dot" aria-hidden="true"></span>{consensus_label}</span>
-                        <span class="fg-consensus-votes">{auth_votes} Authentic &middot; {forged_votes} Forged ({total_models} CNN Models)</span>
-                      </div>
-                      <div class="fg-consensus-lat">{total_ms:.1f} ms total</div>
-                    </div>
-                    '''
-                )
-
-                for idx, (model_name, res) in enumerate(results.items(), start=1):
-                    meta = model_info.get(model_name, {})
-                    arch_description = meta.get('arch', '')
-                    params_description = meta.get('params', '')
-                    verdict = res['verdict']
-                    confidence = res['confidence']
-                    latency = res['latency_ms']
-                    
-                    verdict_lower = verdict.lower()
-                    
-                    memory_load = res.get('memory_mb', 0.0)
-                    ts_record = res.get('timestamp', '')
-                    conf_clamped = max(0.0, min(100.0, float(confidence)))
-                    
-                    render_html(
-                        f'''
-                        <div class="fg-result-card fg-verdict-{verdict_lower} fg-card-stagger-{idx}">
-                          <div class="fg-result-head">
-                            <div class="fg-result-identity">
-                              <div class="fg-model-title-row">
-                                <span class="fg-model-index">0{idx}</span>
-                                <div class="fg-model-name">{model_name}</div>
+                with st.container(key='fg-results-stack'):
+                    for idx, (model_name, res) in enumerate(results.items(), start=1):
+                        meta = model_info.get(model_name, {})
+                        arch_description = meta.get('arch', '')
+                        params_description = meta.get('params', '')
+                        verdict = res['verdict']
+                        confidence = res['confidence']
+                        latency = res['latency_ms']
+                        
+                        verdict_lower = verdict.lower()
+                        
+                        memory_load = res.get('memory_mb', 0.0)
+                        ts_record = res.get('timestamp', '')
+                        conf_clamped = max(0.0, min(100.0, float(confidence)))
+                        
+                        render_html(
+                            f'''
+                            <div class="fg-result-card fg-verdict-{verdict_lower} fg-card-stagger-{idx}">
+                              <div class="fg-result-head">
+                                <div>
+                                  <div class="fg-model-name">{model_name}</div>
+                                  <div class="fg-model-badge">{arch_description} &bull; {params_description}</div>
+                                </div>
+                                <div class="fg-result-score-col">
+                                  <div><span class="fg-verdict-pill fg-verdict-pill-{verdict_lower}">{verdict}</span></div>
+                                  <div class="fg-confidence fg-conf-{verdict_lower}">{confidence:.1f}%</div>
+                                </div>
                               </div>
-                              <div class="fg-model-badge">{arch_description} &bull; {params_description}</div>
+                              <div class="fg-conf-track">
+                                <div class="fg-conf-fill fg-conf-fill-{verdict_lower}" style="width: {conf_clamped:.1f}%;"></div>
+                              </div>
+                              <div class="fg-result-meta-row">
+                                <span>Processing: <span class="fg-meta-accent-lat">{latency:.1f} ms</span> &bull; Memory Load: <span class="fg-meta-accent-mem">{memory_load:.1f} MB</span></span>
+                                <span>{ts_record}</span>
+                              </div>
                             </div>
-                            <div class="fg-result-score-col">
-                              <div><span class="fg-verdict-pill fg-verdict-pill-{verdict_lower}"><span class="fg-verdict-dot" aria-hidden="true"></span>{verdict}</span></div>
-                              <div class="fg-confidence fg-conf-{verdict_lower}">{confidence:.1f}%</div>
-                            </div>
-                          </div>
-                          <div class="fg-conf-track">
-                            <div class="fg-conf-fill fg-conf-fill-{verdict_lower}" style="width: {conf_clamped:.1f}%;"></div>
-                          </div>
-                          <div class="fg-result-meta-row">
-                            <div class="fg-telemetry-group">
-                              <span class="fg-telemetry-item"><small>LATENCY</small><strong class="fg-meta-accent-lat">{latency:.1f} ms</strong></span>
-                              <span class="fg-telemetry-item"><small>MEMORY</small><strong class="fg-meta-accent-mem">{memory_load:.1f} MB</strong></span>
-                            </div>
-                            <span class="fg-telemetry-ts">{ts_record}</span>
-                          </div>
-                        </div>
-                        '''
-                    )
-
-                mean_e = float(ela_metrics.get('mean_energy', 0.0))
-                var_e = float(ela_metrics.get('variance', 0.0))
-                peak_e = float(ela_metrics.get('max_peak', 0.0))
-                disc_e = float(ela_metrics.get('discontinuity', 0.0))
-                render_html(
-                    f'''
-                    <div class="fg-ela-telemetry-card">
-                      <div class="fg-ela-telemetry-head">
-                        <span class="fg-ela-telemetry-kicker">ELA RESIDUAL SIGNAL PROFILE</span>
-                        <span class="fg-ela-telemetry-tag">Q=90 &middot; 15.0&times; AMPLIFICATION</span>
-                      </div>
-                      <div class="fg-ela-telemetry-grid">
-                        <div class="fg-ela-metric"><span class="fg-ela-metric-val fg-stat-cyan">{mean_e:.2f}</span><span class="fg-ela-metric-lbl">MEAN ENERGY</span></div>
-                        <div class="fg-ela-metric"><span class="fg-ela-metric-val fg-stat-teal">{var_e:.1f}</span><span class="fg-ela-metric-lbl">SIGNAL VARIANCE</span></div>
-                        <div class="fg-ela-metric"><span class="fg-ela-metric-val fg-stat-violet">{peak_e:.0f}</span><span class="fg-ela-metric-lbl">PEAK RESIDUAL</span></div>
-                        <div class="fg-ela-metric"><span class="fg-ela-metric-val fg-stat-blue">{disc_e:.2f}&times;</span><span class="fg-ela-metric-lbl">DISCONTINUITY</span></div>
-                      </div>
-                    </div>
-                    '''
-                )
+                            '''
+                        )
 
             # Tri-Spectral Comparative Forensic Evidence Gallery
             render_html('<div class="fg-subhead-kicker">Tri-Spectral Forensic Evidence Decomposition</div>')
@@ -901,7 +848,7 @@ if page == 'Classify a Receipt':
                     render_html(
                         '''
                         <div class="fg-tri-header fg-tri-orig">
-                          <div class="fg-tri-top"><span class="fg-tri-index">01</span><div class="fg-tri-title">Original Document</div></div>
+                          <div class="fg-tri-title">Original Document</div>
                           <div class="fg-tri-sub">Raw input raster</div>
                         </div>
                         '''
@@ -911,7 +858,7 @@ if page == 'Classify a Receipt':
                     render_html(
                         '''
                         <div class="fg-tri-header fg-tri-ela">
-                          <div class="fg-tri-top"><span class="fg-tri-index">02</span><div class="fg-tri-title">ELA Compression Matrix</div></div>
+                          <div class="fg-tri-title">ELA Compression Matrix</div>
                           <div class="fg-tri-sub">90Q residual noise (15.0&times;)</div>
                         </div>
                         '''
@@ -921,7 +868,7 @@ if page == 'Classify a Receipt':
                     render_html(
                         '''
                         <div class="fg-tri-header fg-tri-heat">
-                          <div class="fg-tri-top"><span class="fg-tri-index">03</span><div class="fg-tri-title">Tamper Heatmap Overlay</div></div>
+                          <div class="fg-tri-title">Tamper Heatmap Overlay</div>
                           <div class="fg-tri-sub">Forensic hotspot localization</div>
                         </div>
                         '''
