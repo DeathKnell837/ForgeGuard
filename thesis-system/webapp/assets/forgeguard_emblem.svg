@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+<defs>
+  <linearGradient id="fgLogoStroke" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#84F0FF"/><stop offset="0.52" stop-color="#609CFF"/><stop offset="1" stop-color="#AD88FF"/></linearGradient>
+  <linearGradient id="fgLogoFill" x1="14" y1="10" x2="50" y2="54" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1E4E82" stop-opacity="0.65"/><stop offset="1" stop-color="#312878" stop-opacity="0.55"/></linearGradient>
+  <linearGradient id="fgScanBeam" x1="18" y1="32" x2="46" y2="32" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#78EAFF" stop-opacity="0"/><stop offset="0.5" stop-color="#88F4FF" stop-opacity="1"/><stop offset="1" stop-color="#78EAFF" stop-opacity="0"/></linearGradient>
+</defs>
+<path d="M32 6 L52 14 V31 C52 44.5 43.2 53.6 32 58 C20.8 53.6 12 44.5 12 31 V14 Z" fill="url(#fgLogoFill)" stroke="url(#fgLogoStroke)" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M32 10.5 L48 16.8 V30.8 C48 41.8 40.9 49.4 32 53.2 C23.1 49.4 16 41.8 16 30.8 V16.8 Z" stroke="#9CE2FF" stroke-opacity="0.28" stroke-width="1"/>
+<rect x="23" y="20" width="18" height="22" rx="2.5" stroke="#CBE7FF" stroke-opacity="0.86" stroke-width="1.5" fill="#0B1830" fill-opacity="0.52"/>
+<line x1="26.5" y1="25" x2="35" y2="25" stroke="#9BE0FF" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="26.5" y1="37" x2="37.5" y2="37" stroke="#B394FF" stroke-opacity="0.88" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="26.5" y1="28.5" x2="32" y2="32" stroke="#78EAFF" stroke-opacity="0.68" stroke-width="1.2"/>
+<line x1="37.5" y1="28.5" x2="32" y2="32" stroke="#78EAFF" stroke-opacity="0.68" stroke-width="1.2"/>
+<circle cx="26.5" cy="28.5" r="1.75" fill="#84F0FF"/>
+<circle cx="37.5" cy="28.5" r="1.75" fill="#B394FF"/>
+<circle cx="32" cy="32" r="2.0" fill="#88F4FF"/>
+<line x1="17.5" y1="32" x2="46.5" y2="32" stroke="url(#fgScanBeam)" stroke-width="2.0" stroke-linecap="round"/>
+</svg>

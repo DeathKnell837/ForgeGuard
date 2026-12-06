@@ -1,9 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
 <defs>
-  <radialGradient id="cyan"><stop stop-color="#21C8E8" stop-opacity=".34"/><stop offset=".58" stop-color="#1B9ED0" stop-opacity=".14"/><stop offset="1" stop-color="#0A1020" stop-opacity="0"/></radialGradient>
-  <radialGradient id="violet"><stop stop-color="#7756E9" stop-opacity=".28"/><stop offset=".62" stop-color="#5344B7" stop-opacity=".12"/><stop offset="1" stop-color="#0A1020" stop-opacity="0"/></radialGradient>
-  <filter id="soft"><feGaussianBlur stdDeviation="76"/></filter>
+  <radialGradient id="fgAuraCyan"><stop offset="0" stop-color="#20C6EC" stop-opacity="0.28"/><stop offset="0.58" stop-color="#1E88E5" stop-opacity="0.10"/><stop offset="1" stop-color="#091022" stop-opacity="0"/></radialGradient>
+  <radialGradient id="fgAuraCobalt"><stop offset="0" stop-color="#3274F2" stop-opacity="0.24"/><stop offset="0.60" stop-color="#1D4ED8" stop-opacity="0.08"/><stop offset="1" stop-color="#091022" stop-opacity="0"/></radialGradient>
+  <radialGradient id="fgAuraViolet"><stop offset="0" stop-color="#865CF2" stop-opacity="0.26"/><stop offset="0.60" stop-color="#5B3FD0" stop-opacity="0.09"/><stop offset="1" stop-color="#091022" stop-opacity="0"/></radialGradient>
+  <linearGradient id="fgSilkA" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0" stop-color="#20C6EC" stop-opacity="0"/><stop offset="0.35" stop-color="#3274F2" stop-opacity="0.24"/><stop offset="0.7" stop-color="#865CF2" stop-opacity="0.20"/><stop offset="1" stop-color="#20C6EC" stop-opacity="0"/></linearGradient>
+  <linearGradient id="fgSilkB" x1="0.1" y1="0.9" x2="0.9" y2="0.1"><stop offset="0" stop-color="#20C6EC" stop-opacity="0"/><stop offset="0.45" stop-color="#20C6EC" stop-opacity="0.18"/><stop offset="0.8" stop-color="#865CF2" stop-opacity="0.16"/><stop offset="1" stop-color="#865CF2" stop-opacity="0"/></linearGradient>
+  <linearGradient id="fgThreadCyan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#69C8F2" stop-opacity="0"/><stop offset="0.32" stop-color="#69C8F2" stop-opacity="0.20"/><stop offset="0.68" stop-color="#7D96FF" stop-opacity="0.16"/><stop offset="1" stop-color="#A87BFF" stop-opacity="0"/></linearGradient>
+  <linearGradient id="fgThreadViolet" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#A87BFF" stop-opacity="0"/><stop offset="0.4" stop-color="#937BFF" stop-opacity="0.18"/><stop offset="0.72" stop-color="#69C8F2" stop-opacity="0.14"/><stop offset="1" stop-color="#69C8F2" stop-opacity="0"/></linearGradient>
+  <filter id="fgSilkBlur"><feGaussianBlur stdDeviation="68"/></filter>
 </defs>
-<ellipse cx="220" cy="220" rx="690" ry="500" fill="url(#cyan)" filter="url(#soft)"/>
-<ellipse cx="1710" cy="265" rx="670" ry="540" fill="url(#violet)" filter="url(#soft)"/>
+<ellipse cx="260" cy="200" rx="680" ry="460" fill="url(#fgAuraCyan)" filter="url(#fgSilkBlur)"/>
+<ellipse cx="1640" cy="240" rx="660" ry="500" fill="url(#fgAuraViolet)" filter="url(#fgSilkBlur)"/>
+<ellipse cx="920" cy="980" rx="840" ry="380" fill="url(#fgAuraCobalt)" filter="url(#fgSilkBlur)"/>
+<g filter="url(#fgSilkBlur)">
+  <path d="M -160 760 C 320 560, 740 880, 1240 690 C 1540 575, 1780 410, 2100 470 L 2100 660 C 1760 610, 1520 770, 1210 870 C 710 1030, 290 730, -160 920 Z" fill="url(#fgSilkA)"/>
+  <path d="M -120 290 C 280 450, 760 120, 1340 280 C 1640 365, 1840 160, 2100 120 L 2100 280 C 1810 320, 1610 510, 1300 420 C 740 265, 290 580, -120 430 Z" fill="url(#fgSilkB)"/>
+</g>
+<g fill="none">
+  <circle cx="1340" cy="340" r="195" stroke="#69C8F2" stroke-width="1" stroke-opacity="0.11"/>
+  <circle cx="1340" cy="340" r="305" stroke="#937BFF" stroke-width="1" stroke-opacity="0.09" stroke-dasharray="14 18"/>
+  <circle cx="1340" cy="340" r="440" stroke="#69C8F2" stroke-width="1" stroke-opacity="0.07"/>
+  <path d="M -80 820 C 360 660, 760 930, 1260 740 C 1580 618, 1790 500, 2040 545" stroke="url(#fgThreadCyan)" stroke-width="1.25"/>
+  <path d="M -60 885 C 400 725, 810 975, 1320 795 C 1630 685, 1820 585, 2040 620" stroke="url(#fgThreadViolet)" stroke-width="1.1"/>
+  <path d="M -90 950 C 380 810, 840 1020, 1360 855 C 1660 760, 1840 685, 2040 705" stroke="url(#fgThreadCyan)" stroke-width="1"/>
+  <path d="M 620 -40 C 980 180, 1380 90, 1980 230" stroke="url(#fgThreadViolet)" stroke-width="1.1"/>
+  <path d="M 860 -50 C 1220 140, 1560 40, 2020 155" stroke="url(#fgThreadCyan)" stroke-width="1"/>
+</g>
 </svg>
