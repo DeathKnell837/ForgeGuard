@@ -40,7 +40,7 @@ ForgeGuard resolves this verification challenge by combining mathematical **Erro
   * **Classify a Receipt:** Real-time upload interface featuring tabbed forensic inspection (Original Exhibit, ELA Residual Matrix, and Tamper Heatmap Overlay), synchronized Tri-Spectral Forensic Evidence Decomposition gallery, parallel multi-model classification cards, raw confidence readouts, execution latencies, peak memory tracking, and persistent Benchmark Records (Logs and Records) table.
   * **Model Benchmark Suite:** Empirical performance table across both standard and compressed conditions, Section 2.10 Composite Scores, 3x2 ANOVA and Friedman statistical test analysis, Table 1 dataset composition overview, and comprehensive metric interpretation guide.
 * **Zero-Emoji Enterprise Interface:**
-  Adheres to institutional fintech and cybersecurity standards with a responsive Crisp Fintech Light design system (`#F5F7FB` canvas, `#FFFFFF` elevated cards, `#1D4ED8` cobalt accents), SVG line iconography, top segmented page navigation for PC/laptop/mobile, and typography powered by Plus Jakarta Sans and JetBrains Mono.
+  Adheres to institutional fintech and cybersecurity standards with a responsive **Dark Aurora Forensics** design system (deep midnight-indigo ambient canvas `#080D1A`, square ForgeGuard shield emblem, translucent navy glass panels, cyan/indigo accents `#62B9FF` and `#69C8F2`, and subtle radial-feathered hero artwork), SVG line iconography, top segmented page navigation for PC/laptop/mobile, and typography powered by Plus Jakarta Sans and JetBrains Mono.
 
 ---
 

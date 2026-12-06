@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+<defs>
+  <radialGradient id="cyan"><stop stop-color="#21C8E8" stop-opacity=".34"/><stop offset=".58" stop-color="#1B9ED0" stop-opacity=".14"/><stop offset="1" stop-color="#0A1020" stop-opacity="0"/></radialGradient>
+  <radialGradient id="violet"><stop stop-color="#7756E9" stop-opacity=".28"/><stop offset=".62" stop-color="#5344B7" stop-opacity=".12"/><stop offset="1" stop-color="#0A1020" stop-opacity="0"/></radialGradient>
+  <filter id="soft"><feGaussianBlur stdDeviation="76"/></filter>
+</defs>
+<ellipse cx="220" cy="220" rx="690" ry="500" fill="url(#cyan)" filter="url(#soft)"/>
+<ellipse cx="1710" cy="265" rx="670" ry="540" fill="url(#violet)" filter="url(#soft)"/>
+</svg>
