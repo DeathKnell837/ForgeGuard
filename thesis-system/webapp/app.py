@@ -55,20 +55,20 @@ def get_cached_css():
             try:
                 css_text = _read_css_file(css_file, os.path.getmtime(css_file))
                 if css_text:
-                    artwork_path = os.path.join(APP_DIR, 'assets', 'forensic_mesh.svg')
-                    try:
-                        with open(artwork_path, 'rb') as artwork_file:
-                            artwork_b64 = base64.b64encode(artwork_file.read()).decode('ascii')
-                        css_text = css_text.replace('__FG_BACKGROUND_ART__', artwork_b64)
-                    except OSError:
-                        css_text = css_text.replace('__FG_BACKGROUND_ART__', '')
-                    hero_image_path = os.path.join(APP_DIR, 'assets', 'forensic_blue_wave.jpg')
-                    try:
-                        with open(hero_image_path, 'rb') as hero_image_file:
-                            hero_image_b64 = base64.b64encode(hero_image_file.read()).decode('ascii')
-                        css_text = css_text.replace('__FG_HERO_IMAGE__', hero_image_b64)
-                    except OSError:
-                        css_text = css_text.replace('__FG_HERO_IMAGE__', '')
+                    for placeholder, fname in [
+                        ('__FG_BACKGROUND_ART__', 'forensic_mesh.svg'),
+                        ('__FG_HERO_IMAGE__', 'forensic_blue_wave.jpg'),
+                        ('__FG_SILK_BOTTOM__', 'forensic_silk_bottom.jpg'),
+                        ('__FG_SILK_PRISM__', 'forensic_silk_prism.jpg'),
+                        ('__FG_SILK_PRISM_AMBIENT__', 'forensic_silk_prism_ambient.jpg'),
+                    ]:
+                        asset_path = os.path.join(APP_DIR, 'assets', fname)
+                        try:
+                            with open(asset_path, 'rb') as asset_file:
+                                asset_b64 = base64.b64encode(asset_file.read()).decode('ascii')
+                            css_text = css_text.replace(placeholder, asset_b64)
+                        except OSError:
+                            css_text = css_text.replace(placeholder, '')
                     return css_text
             except Exception:
                 pass
@@ -820,7 +820,7 @@ if page == 'Classify a Receipt':
                     f'''
                     <div class="fg-consensus-bar fg-consensus-{consensus_cls}">
                       <div class="fg-consensus-left">
-                        <span class="fg-consensus-pill fg-verdict-pill-{consensus_cls}"><span class="fg-verdict-dot" aria-hidden="true"></span>{consensus_label}</span>
+                        <span class="fg-verdict-pill fg-consensus-pill fg-verdict-pill-{consensus_cls}"><span class="fg-verdict-dot" aria-hidden="true"></span>{consensus_label}</span>
                         <span class="fg-consensus-votes">{auth_votes} Authentic &middot; {forged_votes} Forged ({total_models} CNN Models)</span>
                       </div>
                       <div class="fg-consensus-lat">{total_ms:.1f} ms total</div>
@@ -872,39 +872,61 @@ if page == 'Classify a Receipt':
                         '''
                     )
 
+                mean_e = float(ela_metrics.get('mean_energy', 0.0))
+                var_e = float(ela_metrics.get('variance', 0.0))
+                peak_e = float(ela_metrics.get('max_peak', 0.0))
+                disc_e = float(ela_metrics.get('discontinuity', 0.0))
+                render_html(
+                    f'''
+                    <div class="fg-ela-telemetry-card">
+                      <div class="fg-ela-telemetry-head">
+                        <span class="fg-ela-telemetry-kicker">ELA RESIDUAL SIGNAL PROFILE</span>
+                        <span class="fg-ela-telemetry-tag">Q=90 &middot; 15.0&times; AMPLIFICATION</span>
+                      </div>
+                      <div class="fg-ela-telemetry-grid">
+                        <div class="fg-ela-metric"><span class="fg-ela-metric-val fg-stat-cyan">{mean_e:.2f}</span><span class="fg-ela-metric-lbl">MEAN ENERGY</span></div>
+                        <div class="fg-ela-metric"><span class="fg-ela-metric-val fg-stat-teal">{var_e:.1f}</span><span class="fg-ela-metric-lbl">SIGNAL VARIANCE</span></div>
+                        <div class="fg-ela-metric"><span class="fg-ela-metric-val fg-stat-violet">{peak_e:.0f}</span><span class="fg-ela-metric-lbl">PEAK RESIDUAL</span></div>
+                        <div class="fg-ela-metric"><span class="fg-ela-metric-val fg-stat-blue">{disc_e:.2f}&times;</span><span class="fg-ela-metric-lbl">DISCONTINUITY</span></div>
+                      </div>
+                    </div>
+                    '''
+                )
+
             # Tri-Spectral Comparative Forensic Evidence Gallery
             render_html('<div class="fg-subhead-kicker">Tri-Spectral Forensic Evidence Decomposition</div>')
-            gcol1, gcol2, gcol3 = st.columns(3)
-            with gcol1:
-                render_html(
-                    '''
-                    <div class="fg-tri-header fg-tri-orig">
-                      <div class="fg-tri-top"><span class="fg-tri-index">01</span><div class="fg-tri-title">Original Document</div></div>
-                      <div class="fg-tri-sub">Raw input raster</div>
-                    </div>
-                    '''
-                )
-                st.image(image, width='stretch')
-            with gcol2:
-                render_html(
-                    '''
-                    <div class="fg-tri-header fg-tri-ela">
-                      <div class="fg-tri-top"><span class="fg-tri-index">02</span><div class="fg-tri-title">ELA Compression Matrix</div></div>
-                      <div class="fg-tri-sub">90Q residual noise (15.0&times;)</div>
-                    </div>
-                    '''
-                )
-                st.image(ela_img, width='stretch')
-            with gcol3:
-                render_html(
-                    '''
-                    <div class="fg-tri-header fg-tri-heat">
-                      <div class="fg-tri-top"><span class="fg-tri-index">03</span><div class="fg-tri-title">Tamper Heatmap Overlay</div></div>
-                      <div class="fg-tri-sub">Forensic hotspot localization</div>
-                    </div>
-                    '''
-                )
-                st.image(overlay, width='stretch')
+            with st.container(key='fg-trispectral-gallery'):
+                gcol1, gcol2, gcol3 = st.columns(3)
+                with gcol1:
+                    render_html(
+                        '''
+                        <div class="fg-tri-header fg-tri-orig">
+                          <div class="fg-tri-top"><span class="fg-tri-index">01</span><div class="fg-tri-title">Original Document</div></div>
+                          <div class="fg-tri-sub">Raw input raster</div>
+                        </div>
+                        '''
+                    )
+                    st.image(image, width='stretch')
+                with gcol2:
+                    render_html(
+                        '''
+                        <div class="fg-tri-header fg-tri-ela">
+                          <div class="fg-tri-top"><span class="fg-tri-index">02</span><div class="fg-tri-title">ELA Compression Matrix</div></div>
+                          <div class="fg-tri-sub">90Q residual noise (15.0&times;)</div>
+                        </div>
+                        '''
+                    )
+                    st.image(ela_img, width='stretch')
+                with gcol3:
+                    render_html(
+                        '''
+                        <div class="fg-tri-header fg-tri-heat">
+                          <div class="fg-tri-top"><span class="fg-tri-index">03</span><div class="fg-tri-title">Tamper Heatmap Overlay</div></div>
+                          <div class="fg-tri-sub">Forensic hotspot localization</div>
+                        </div>
+                        '''
+                    )
+                    st.image(overlay, width='stretch')
 
             # How the AI Analyzes This Receipt Panel
             render_html(
@@ -1113,6 +1135,7 @@ elif page == 'Model Comparison':
         render_html(
             f'''
             <div class="fg-chart-card">
+              <div class="fg-comp-silk" aria-hidden="true"></div>
               <div class="fg-panel-header">
                 <div>
                   <div class="fg-panel-title">Accuracy vs. Speed Comparison</div>

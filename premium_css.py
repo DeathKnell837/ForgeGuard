@@ -2948,6 +2948,8 @@ html, body {
 .stApp {
     background-color: #091022 !important;
     background-image:
+        url("data:image/jpeg;base64,__FG_SILK_BOTTOM__"),
+        url("data:image/jpeg;base64,__FG_SILK_PRISM_AMBIENT__"),
         url("data:image/svg+xml;base64,__FG_BACKGROUND_ART__"),
         radial-gradient(ellipse 58% 52% at 10% 12%, rgba(22, 168, 228, 0.34), transparent 72%),
         radial-gradient(ellipse 56% 52% at 90% 10%, rgba(128, 86, 236, 0.32), transparent 72%),
@@ -2955,14 +2957,17 @@ html, body {
         radial-gradient(ellipse 74% 48% at 46% 100%, rgba(28, 102, 198, 0.28), transparent 74%),
         linear-gradient(155deg, #0D182E 0%, #0A1224 46%, #091022 76%, #0D162C 100%) !important;
     background-size:
+        min(740px, 58vw) auto,
+        min(520px, 38vw) auto,
         cover,
         100% 100%,
         100% 100%,
         100% 100%,
         100% 100%,
         cover !important;
-    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat !important;
-    background-position: center, 0% 0%, 0% 0%, 0% 0%, 0% 0%, center !important;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat !important;
+    background-position: -3% 105%, 104% 84%, center, 0% 0%, 0% 0%, 0% 0%, 0% 0%, center !important;
+    background-blend-mode: screen, screen, normal, normal, normal, normal, normal, normal !important;
     background-attachment: fixed !important;
     animation: none !important;
 }
@@ -3459,6 +3464,8 @@ div[data-testid="stFileChipDeleteBtn"] button:hover svg {
 
 /* Forensic Analysis Engine Ready Glass Band (No Harsh Cliff) */
 .fg-ready-card {
+    position: relative !important;
+    overflow: hidden !important;
     display: grid !important;
     grid-template-columns: minmax(0, 1.35fr) auto !important;
     align-items: center !important;
@@ -3472,6 +3479,28 @@ div[data-testid="stFileChipDeleteBtn"] button:hover svg {
     box-shadow: inset 0 1px 0 rgba(200, 230, 255, 0.06), 0 12px 32px rgba(3, 8, 18, 0.22) !important;
     backdrop-filter: blur(8px) !important;
     text-align: left !important;
+}
+.fg-ready-card::after {
+    content: "";
+    position: absolute;
+    top: -35%;
+    right: -4%;
+    width: 340px;
+    height: 175%;
+    background-image: url("data:image/jpeg;base64,__FG_SILK_PRISM__");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    mix-blend-mode: screen;
+    opacity: 0.24;
+    pointer-events: none;
+    z-index: 0;
+    -webkit-mask-image: radial-gradient(ellipse 52% 52% at 60% 50%, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.45) 58%, transparent 94%);
+    mask-image: radial-gradient(ellipse 52% 52% at 60% 50%, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.45) 58%, transparent 94%);
+}
+.fg-ready-card > * {
+    position: relative;
+    z-index: 1;
 }
 .fg-ready-copyblock {
     min-width: 0;
@@ -3739,11 +3768,50 @@ div[data-testid="stImage"] {
 .st-key-fg-exhibit-stage div[data-testid="stImage"] {
     position: relative !important;
     overflow: hidden !important;
-    padding: 12px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 14px !important;
     border: 1px solid rgba(105, 190, 248, 0.26) !important;
     background: linear-gradient(155deg, rgba(15, 30, 56, 0.68), rgba(10, 20, 38, 0.62)) !important;
     box-shadow: 0 12px 30px rgba(3, 8, 18, 0.30), inset 0 1px 0 rgba(185, 224, 255, 0.06) !important;
     animation: fg-card-reveal 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.st-key-fg-exhibit-stage [data-testid="stImageContainer"] {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    width: 100% !important;
+}
+.st-key-fg-exhibit-stage div[data-testid="stImage"] img {
+    max-height: 580px !important;
+    width: auto !important;
+    max-width: 100% !important;
+    height: auto !important;
+    object-fit: contain !important;
+    margin: 0 auto !important;
+    display: block !important;
+    border-radius: 6px !important;
+}
+.st-key-fg-trispectral-gallery [data-testid="stImageContainer"] {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    width: 100% !important;
+}
+.st-key-fg-trispectral-gallery div[data-testid="stImage"] {
+    padding: 10px !important;
+}
+.st-key-fg-trispectral-gallery div[data-testid="stImage"] img {
+    max-height: 480px !important;
+    width: auto !important;
+    max-width: 100% !important;
+    height: auto !important;
+    object-fit: contain !important;
+    margin: 0 auto !important;
+    display: block !important;
+    border-radius: 6px !important;
 }
 .st-key-fg-exhibit-stage div[data-testid="stImage"]::before {
     content: "";
@@ -3849,6 +3917,21 @@ div[data-testid="stImage"] {
     font-size: 11.5px;
     font-weight: 700;
     color: #8FD0FF;
+}
+.fg-consensus-pill {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 4px 11px !important;
+    border-radius: 999px !important;
+    border: 1px solid !important;
+    font-family: var(--fg-mono) !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.06em !important;
+    text-transform: uppercase !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
 }
 .fg-verdict-pill-neutral {
     color: #93D5FF;
@@ -4010,6 +4093,103 @@ div[data-testid="stImage"] {
     color: #7E94B0;
 }
 
+/* ELA Residual Signal Telemetry Card (Balances Right Column Height) */
+.fg-ela-telemetry-card {
+    position: relative !important;
+    overflow: hidden !important;
+    margin-top: 2px !important;
+    padding: 16px 20px 15px !important;
+    border-radius: 14px !important;
+    border: 1px solid rgba(124, 168, 224, 0.22) !important;
+    background: linear-gradient(112deg, rgba(16, 40, 74, 0.56) 0%, rgba(12, 22, 44, 0.62) 55%, rgba(46, 30, 88, 0.44) 100%) !important;
+    box-shadow: 0 10px 28px rgba(3, 8, 18, 0.26), inset 0 1px 0 rgba(195, 226, 255, 0.06) !important;
+    backdrop-filter: blur(10px) !important;
+    animation: fg-card-reveal 360ms cubic-bezier(0.2, 0.8, 0.2, 1) 0.36s both !important;
+}
+.fg-ela-telemetry-card::after {
+    content: "";
+    position: absolute;
+    top: -36%;
+    right: -6%;
+    width: 280px;
+    height: 180%;
+    background-image: url("data:image/jpeg;base64,__FG_SILK_PRISM__");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    mix-blend-mode: screen;
+    opacity: 0.30;
+    pointer-events: none;
+    z-index: 0;
+    -webkit-mask-image: radial-gradient(ellipse 52% 52% at 62% 50%, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.42) 58%, transparent 94%);
+    mask-image: radial-gradient(ellipse 52% 52% at 62% 50%, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.42) 58%, transparent 94%);
+}
+.fg-ela-telemetry-card > * {
+    position: relative;
+    z-index: 1;
+}
+.fg-ela-telemetry-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 11px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(132, 163, 211, 0.16);
+}
+.fg-ela-telemetry-kicker {
+    font-family: var(--fg-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #8FD0FF;
+}
+.fg-ela-telemetry-tag {
+    font-family: var(--fg-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: #B4CBE4;
+    background: rgba(24, 52, 92, 0.56);
+    border: 1px solid rgba(124, 168, 224, 0.24);
+    border-radius: 999px;
+    padding: 3px 9px;
+}
+.fg-ela-telemetry-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+}
+.fg-ela-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 2px 12px;
+}
+.fg-ela-metric:first-child {
+    padding-left: 0;
+}
+.fg-ela-metric + .fg-ela-metric {
+    border-left: 1px solid rgba(132, 163, 211, 0.16);
+}
+.fg-ela-metric-val {
+    font-family: var(--fg-mono);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+.fg-ela-metric-lbl {
+    font-family: var(--fg-mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: #8DA6C4;
+}
+.fg-stat-violet { color: #C1B0FF !important; }
+.fg-stat-blue { color: #69C8F2 !important; }
+
 .fg-subhead-kicker {
     color: var(--fg-muted) !important;
 }
@@ -4046,12 +4226,36 @@ div[data-testid="stImage"] {
 .fg-tri-sub { color: var(--fg-subtle) !important; margin-top: 4px !important; }
 
 .fg-panel {
+    position: relative !important;
+    overflow: hidden !important;
     background: rgba(14, 25, 45, 0.50) !important;
     border: 1px solid var(--fg-border) !important;
     border-radius: 14px !important;
     padding: 20px 22px !important;
     box-shadow: var(--fg-shadow-sm) !important;
     backdrop-filter: blur(8px) !important;
+}
+.fg-panel::after {
+    content: "";
+    position: absolute;
+    top: -32%;
+    right: -4%;
+    width: 360px;
+    height: 165%;
+    background-image: url("data:image/jpeg;base64,__FG_SILK_PRISM__");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    mix-blend-mode: screen;
+    opacity: 0.20;
+    pointer-events: none;
+    z-index: 0;
+    -webkit-mask-image: radial-gradient(ellipse 52% 52% at 62% 50%, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.40) 58%, transparent 94%);
+    mask-image: radial-gradient(ellipse 52% 52% at 62% 50%, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.40) 58%, transparent 94%);
+}
+.fg-panel > * {
+    position: relative;
+    z-index: 1;
 }
 .fg-panel-header {
     padding: 0 0 15px !important;
@@ -4143,6 +4347,8 @@ div[data-testid="stStatusWidget"] * {
 /* Model Comparison Charts (Open Aurora Canvas, Vivid Category Bars) */
 .fg-chart-card {
     position: relative !important;
+    isolation: auto !important;
+    z-index: auto !important;
     overflow: visible !important;
     margin: 14px 0 26px !important;
     padding: 12px 0 20px !important;
@@ -4150,6 +4356,25 @@ div[data-testid="stStatusWidget"] * {
     border-radius: 0 !important;
     background: transparent !important;
     box-shadow: none !important;
+}
+.fg-chart-card > :not(.fg-comp-silk) {
+    position: relative;
+}
+.fg-comp-silk {
+    position: absolute;
+    top: -46px;
+    right: -8px;
+    width: 310px;
+    height: 175px;
+    pointer-events: none;
+    background-image: url("data:image/jpeg;base64,__FG_SILK_PRISM__");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    mix-blend-mode: screen;
+    opacity: 0.25;
+    -webkit-mask-image: radial-gradient(ellipse 48% 48% at 54% 48%, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.50) 54%, transparent 92%);
+    mask-image: radial-gradient(ellipse 48% 48% at 54% 48%, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.50) 54%, transparent 92%);
 }
 .fg-chart-grid {
     gap: 34px !important;
@@ -4216,6 +4441,10 @@ div[data-testid="stStatusWidget"] * {
 .fg-table-card-head {
     padding: 0 0 14px 0 !important;
     border-bottom: 1px solid rgba(128, 161, 207, 0.20) !important;
+}
+.fg-table-scroll {
+    background: rgba(9, 16, 34, 0.44) !important;
+    border-radius: 10px !important;
 }
 .fg-records-count {
     background: rgba(18, 34, 58, 0.65) !important;
@@ -4524,6 +4753,38 @@ li[role="option"][aria-selected="true"] {
     .fg-consensus-bar {
         padding: 10px 14px !important;
     }
+    .fg-ela-telemetry-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 12px 0 !important;
+    }
+    .fg-ela-metric {
+        padding: 2px 10px !important;
+    }
+    .fg-ela-metric:nth-child(odd) {
+        padding-left: 0 !important;
+        border-left: 0 !important;
+    }
+    .fg-ela-metric:nth-child(even) {
+        border-left: 1px solid rgba(132, 163, 211, 0.16) !important;
+    }
+    .fg-comp-silk,
+    .fg-ready-card::after,
+    .fg-panel::after,
+    .fg-ela-telemetry-card::after {
+        display: none !important;
+    }
+    .stApp {
+        background-size:
+            105vw auto,
+            72vw auto,
+            cover,
+            100% 100%,
+            100% 100%,
+            100% 100%,
+            100% 100%,
+            cover !important;
+        background-position: 50% 104%, 135% 96%, center, 0% 0%, 0% 0%, 0% 0%, 0% 0%, center !important;
+    }
     .fg-brand-title { font-size: 24px !important; }
     .fg-topbar-subtitle { font-size: 11.5px !important; line-height: 1.38 !important; }
     div[data-testid="stRadio"] > div[data-testid="stRadioGroup"],
@@ -4614,7 +4875,7 @@ li[role="option"][aria-selected="true"] {
     .stApp, .fg-forensic-art, .fg-verified-pulse, .fg-ready-state span,
     .fg-banner-dot, .fg-live-dot, .fg-stage-pill, .fg-scan-beam,
     .fg-scan-hud, .fg-result-card, .fg-conf-fill, .fg-conf-fill::after,
-    .fg-consensus-bar, .st-key-fg-exhibit-stage div[data-testid="stImage"],
+    .fg-consensus-bar, .fg-ela-telemetry-card, .st-key-fg-exhibit-stage div[data-testid="stImage"],
     .st-key-fg-exhibit-stage div[data-testid="stImage"]::after {
         animation: none !important;
     }
