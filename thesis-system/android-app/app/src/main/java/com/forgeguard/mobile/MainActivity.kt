@@ -11,6 +11,9 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.forgeguard.mobile.ui.ForgeGuardApp
 import com.forgeguard.mobile.ui.theme.ForgeGuardTheme
@@ -23,50 +26,42 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
         )
+        // Only a "tutorial seen" flag is stored. No receipts, results or history ever touch disk.
+        val prefs = getSharedPreferences("forgeguard_prefs", MODE_PRIVATE)
 
         setContent {
             ForgeGuardTheme {
                 val vm: AnalyzeViewModel = viewModel()
                 val state by vm.uiState.collectAsState()
+                val history by vm.history.collectAsState()
+                var onboarded by remember { mutableStateOf(prefs.getBoolean(KEY_ONBOARDED, false)) }
 
-                val multiPickerLauncher = rememberLauncherForActivityResult(
-                    contract = ActivityResultContracts.PickMultipleVisualMedia(
-                        maxItems = AnalyzeViewModel.MAX_BATCH_SIZE
-                    )
+                val picker = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.PickMultipleVisualMedia(maxItems = AnalyzeViewModel.MAX_BATCH_SIZE)
                 ) { uris ->
-                    if (uris.isNotEmpty()) {
-                        vm.analyzeUris(uris)
-                    }
-                }
-
-                val singlePickerLauncher = rememberLauncherForActivityResult(
-                    contract = ActivityResultContracts.PickVisualMedia()
-                ) { uri ->
-                    if (uri != null) {
-                        vm.analyzeUris(listOf(uri))
-                    }
+                    if (uris.isNotEmpty()) vm.analyzeUris(uris)
                 }
 
                 ForgeGuardApp(
                     state = state,
-                    onSelectMultiple = {
-                        multiPickerLauncher.launch(
-                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                        )
+                    history = history,
+                    showOnboarding = !onboarded,
+                    onOnboardingDone = {
+                        prefs.edit().putBoolean(KEY_ONBOARDED, true).apply()
+                        onboarded = true
                     },
-                    onSelectSingle = {
-                        singlePickerLauncher.launch(
-                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                        )
+                    onSelectReceipts = {
+                        picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                     },
-                    onSelectSample = { preset ->
-                        vm.analyzeSample(preset)
-                    },
-                    onClearResults = {
-                        vm.clearResults()
-                    }
+                    onSelectSample = { vm.analyzeSample(it) },
+                    onClearResults = { vm.clearResults() },
+                    onClearHistory = { vm.clearHistory() }
                 )
             }
         }
+    }
+
+    private companion object {
+        const val KEY_ONBOARDED = "onboarded"
     }
 }

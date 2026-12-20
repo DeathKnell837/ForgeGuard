@@ -200,3 +200,7 @@ thesis-system/android-app/keystore.properties
 *.apk
 *.tflite
 
+
+# Local-only: archived clutter and release binaries
+_archive/
+releases/

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Theme.ForgeGuardMobile" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#0A101F</item>
-        <item name="android:statusBarColor">#0A101F</item>
-        <item name="android:navigationBarColor">#0E1628</item>
+        <item name="android:windowBackground">#070C18</item>
+        <item name="android:statusBarColor">#00000000</item>
+        <item name="android:navigationBarColor">#00000000</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
     </style>

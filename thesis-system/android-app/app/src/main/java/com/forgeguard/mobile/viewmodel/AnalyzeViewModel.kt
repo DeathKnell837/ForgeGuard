@@ -15,6 +15,7 @@ import com.forgeguard.mobile.forensics.ElaPreprocessor
 import com.forgeguard.mobile.forensics.GcashReceiptValidator
 import com.forgeguard.mobile.model.AnalyzeUiState
 import com.forgeguard.mobile.model.AnalyzedReceiptItem
+import com.forgeguard.mobile.model.HistoryEntry
 import com.forgeguard.mobile.model.LiveScanState
 import com.forgeguard.mobile.model.SamplePreset
 import com.forgeguard.mobile.model.ScanStageStatus
@@ -38,7 +39,24 @@ class AnalyzeViewModel(application: Application) : AndroidViewModel(application)
     private val _uiState = MutableStateFlow(AnalyzeUiState())
     val uiState: StateFlow<AnalyzeUiState> = _uiState.asStateFlow()
 
+    /** Session-only history: verdicts without images, kept in memory and gone when the app closes. */
+    private val _history = MutableStateFlow<List<HistoryEntry>>(emptyList())
+    val history: StateFlow<List<HistoryEntry>> = _history.asStateFlow()
+
     private var eventCounter = 0L
+
+    private fun recordHistory(items: List<AnalyzedReceiptItem>) {
+        if (items.isEmpty()) return
+        val now = System.currentTimeMillis()
+        val entries = items.asReversed().map { item ->
+            HistoryEntry(item.copy(originalBitmap = null, elaBitmap = null, heatmapBitmap = null), now)
+        }
+        _history.value = (entries + _history.value).take(MAX_HISTORY)
+    }
+
+    fun clearHistory() {
+        _history.value = emptyList()
+    }
 
     fun analyzeUris(uris: List<Uri>) {
         if (uris.isEmpty()) return
@@ -99,6 +117,7 @@ class AnalyzeViewModel(application: Application) : AndroidViewModel(application)
                 errorMessage = lastError,
                 lastResultEventId = ++eventCounter
             )
+            recordHistory(results)
         }
     }
 
@@ -146,6 +165,7 @@ class AnalyzeViewModel(application: Application) : AndroidViewModel(application)
                     items = listOf(item),
                     lastResultEventId = ++eventCounter
                 )
+                recordHistory(listOf(item))
             } catch (ex: Exception) {
                 _uiState.value = AnalyzeUiState(
                     isAnalyzing = false,
@@ -331,5 +351,6 @@ class AnalyzeViewModel(application: Application) : AndroidViewModel(application)
 
     companion object {
         const val MAX_BATCH_SIZE = 10
+        const val MAX_HISTORY = 50
     }
 }

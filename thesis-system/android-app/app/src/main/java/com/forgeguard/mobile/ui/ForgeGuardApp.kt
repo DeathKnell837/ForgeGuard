@@ -4,289 +4,186 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.ripple
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.forgeguard.mobile.model.AnalyzeUiState
+import com.forgeguard.mobile.model.HistoryEntry
 import com.forgeguard.mobile.model.SamplePreset
-import com.forgeguard.mobile.ui.components.ForgeGuardIcons
-import com.forgeguard.mobile.ui.screens.AnalyzeScreen
-import com.forgeguard.mobile.ui.screens.GuideLegalScreen
-import com.forgeguard.mobile.ui.theme.ForgeGuardPalette
-import com.forgeguard.mobile.ui.theme.ForgeGuardTokens
-import com.forgeguard.mobile.ui.theme.InterFontFamily
-import com.forgeguard.mobile.ui.theme.pressScale
+import com.forgeguard.mobile.ui.design.Fg
+import com.forgeguard.mobile.ui.design.FgTab
+import com.forgeguard.mobile.ui.design.FloatingNav
+import com.forgeguard.mobile.ui.screens.CheckingScreen
+import com.forgeguard.mobile.ui.screens.HelpScreen
+import com.forgeguard.mobile.ui.screens.HistoryScreen
+import com.forgeguard.mobile.ui.screens.HomeScreen
+import com.forgeguard.mobile.ui.screens.OnboardingScreen
+import com.forgeguard.mobile.ui.screens.ResultDetailScreen
+import com.forgeguard.mobile.ui.screens.ResultsScreen
+import com.forgeguard.mobile.ui.screens.SplashScreen
 import com.forgeguard.mobile.ui.theme.rememberReducedMotion
 
-enum class ForgeGuardDestination(
-    val label: String,
-    val selectedIcon: ImageVector,
-    val unselectedIcon: ImageVector
-) {
-    ANALYZE(
-        label = "Check receipt",
-        selectedIcon = ForgeGuardIcons.ReceiptScan,
-        unselectedIcon = ForgeGuardIcons.ReceiptScan
-    ),
-    GUIDE_LEGAL(
-        label = "Help and privacy",
-        selectedIcon = ForgeGuardIcons.HelpCircle,
-        unselectedIcon = ForgeGuardIcons.HelpCircle
-    )
+sealed interface AppScreen {
+    data object Splash : AppScreen
+    data object Onboarding : AppScreen
+    data object Main : AppScreen
+    data object Checking : AppScreen
+    data object Results : AppScreen
+    data class Detail(val id: String, val fromBatch: Boolean) : AppScreen
+    data class Saved(val id: String, val backTab: FgTab) : AppScreen
 }
 
 @Composable
 fun ForgeGuardApp(
     state: AnalyzeUiState,
-    initialDestination: ForgeGuardDestination = ForgeGuardDestination.ANALYZE,
-    onSelectMultiple: () -> Unit,
-    onSelectSingle: () -> Unit,
+    history: List<HistoryEntry>,
+    showOnboarding: Boolean,
+    onOnboardingDone: () -> Unit,
+    onSelectReceipts: () -> Unit,
     onSelectSample: (SamplePreset) -> Unit,
-    onClearResults: () -> Unit
+    onClearResults: () -> Unit,
+    onClearHistory: () -> Unit,
+    startScreen: AppScreen = AppScreen.Splash,
+    startTab: FgTab = FgTab.CHECK
 ) {
-    var currentDestination by rememberSaveable { mutableStateOf(initialDestination) }
-    val reducedMotion = rememberReducedMotion()
-    val density = LocalDensity.current
-    val slideOffsetPx = with(density) { 12.dp.roundToPx() }
+    var screen by remember { mutableStateOf(startScreen) }
+    var tab by remember { mutableStateOf(startTab) }
+    val reduced = rememberReducedMotion()
 
-    BackHandler(enabled = currentDestination == ForgeGuardDestination.GUIDE_LEGAL) {
-        currentDestination = ForgeGuardDestination.ANALYZE
-    }
-
-    Scaffold(
-        containerColor = ForgeGuardPalette.Background,
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        bottomBar = {
-            ForgeGuardBottomBar(
-                currentDestination = currentDestination,
-                onSelectDestination = { destination -> currentDestination = destination }
-            )
-        }
-    ) { innerPadding ->
-        val contentBottomPadding = innerPadding.calculateBottomPadding()
-
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(ForgeGuardPalette.Background)
-        ) {
-            AnimatedContent(
-                targetState = currentDestination,
-                transitionSpec = {
-                    if (reducedMotion) {
-                        EnterTransition.None togetherWith ExitTransition.None
-                    } else {
-                        val forward = targetState.ordinal > initialState.ordinal
-                        val enterSlide = if (forward) slideOffsetPx else -slideOffsetPx
-                        val exitSlide = if (forward) -slideOffsetPx else slideOffsetPx
-                        (fadeIn(tween(220, easing = FastOutSlowInEasing)) +
-                            slideInHorizontally(tween(260, easing = FastOutSlowInEasing)) { enterSlide }) togetherWith
-                            (fadeOut(tween(180, easing = FastOutSlowInEasing)) +
-                                slideOutHorizontally(tween(220, easing = FastOutSlowInEasing)) { exitSlide })
-                    }
-                },
-                label = "destinationTransition"
-            ) { destination ->
-                when (destination) {
-                    ForgeGuardDestination.ANALYZE -> AnalyzeScreen(
-                        state = state,
-                        onSelectMultiple = onSelectMultiple,
-                        onSelectSingle = onSelectSingle,
-                        onSelectSample = onSelectSample,
-                        onClearResults = onClearResults,
-                        contentBottomPadding = contentBottomPadding
-                    )
-                    ForgeGuardDestination.GUIDE_LEGAL -> GuideLegalScreen(
-                        contentBottomPadding = contentBottomPadding
-                    )
-                }
+    LaunchedEffect(state.isAnalyzing) {
+        if (state.isAnalyzing) {
+            screen = AppScreen.Checking
+        } else if (screen == AppScreen.Checking) {
+            screen = when {
+                state.items.isEmpty() -> AppScreen.Main
+                state.items.size == 1 -> AppScreen.Detail(state.items.first().id, fromBatch = false)
+                else -> AppScreen.Results
             }
         }
     }
-}
 
-@Composable
-private fun ForgeGuardBottomBar(
-    currentDestination: ForgeGuardDestination,
-    onSelectDestination: (ForgeGuardDestination) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val reducedMotion = rememberReducedMotion()
-    val haptics = LocalHapticFeedback.current
-    val destinations = ForgeGuardDestination.entries
-    val selectedIndex = destinations.indexOf(currentDestination).coerceAtLeast(0)
-    val pillShape = RoundedCornerShape(16.dp)
+    val backEnabled = when (screen) {
+        AppScreen.Splash, AppScreen.Onboarding, AppScreen.Checking -> false
+        AppScreen.Main -> tab != FgTab.CHECK
+        else -> true
+    }
+    BackHandler(enabled = backEnabled) {
+        when (val s = screen) {
+            is AppScreen.Detail -> screen = if (s.fromBatch) AppScreen.Results else AppScreen.Main
+            is AppScreen.Saved -> { tab = s.backTab; screen = AppScreen.Main }
+            AppScreen.Results -> screen = AppScreen.Main
+            AppScreen.Main -> tab = FgTab.CHECK
+            else -> Unit
+        }
+    }
 
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(ForgeGuardPalette.NavBackground)
-            .navigationBarsPadding()
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(ForgeGuardPalette.NavBorder)
-        )
+    val bottomPadding = 92.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-        BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(ForgeGuardTokens.BottomNavHeight)
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-        ) {
-            val tabGap = 8.dp
-            val tabWidth = (maxWidth - tabGap * (destinations.size - 1)) / destinations.size
-            val targetOffsetX = (tabWidth + tabGap) * selectedIndex
-            val indicatorOffsetX by animateDpAsState(
-                targetValue = targetOffsetX,
-                animationSpec = if (reducedMotion) {
-                    spring(stiffness = Spring.StiffnessHigh)
-                } else {
-                    spring(dampingRatio = 0.82f, stiffness = 420f)
-                },
-                label = "bottomNavIndicatorOffset"
-            )
-
-            Box(
-                modifier = Modifier
-                    .offset(x = if (reducedMotion) targetOffsetX else indicatorOffsetX)
-                    .width(tabWidth)
-                    .fillMaxHeight()
-                    .clip(pillShape)
-                    .background(ForgeGuardPalette.NavActivePill)
-                    .border(1.dp, ForgeGuardPalette.NavActivePillBorder, pillShape)
-            )
-
-            Row(
-                modifier = Modifier.fillMaxSize(),
-                horizontalArrangement = Arrangement.spacedBy(tabGap),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                destinations.forEach { destination ->
-                    val isSelected = destination == currentDestination
-                    val interactionSource = remember { MutableInteractionSource() }
-                    val contentColor by animateColorAsState(
-                        targetValue = if (isSelected) {
-                            ForgeGuardPalette.NavActiveContent
-                        } else {
-                            ForgeGuardPalette.TextMuted
+    Box(Modifier.fillMaxSize().background(Fg.Bg)) {
+        AnimatedContent(
+            targetState = screen,
+            transitionSpec = {
+                if (reduced) EnterTransition.None togetherWith ExitTransition.None
+                else (fadeIn(tween(320, easing = FastOutSlowInEasing)) + scaleIn(tween(320), initialScale = 0.98f)) togetherWith
+                    fadeOut(tween(200))
+            },
+            label = "screen"
+        ) { s ->
+            when (s) {
+                AppScreen.Splash -> SplashScreen(onFinished = {
+                    screen = if (showOnboarding) AppScreen.Onboarding else AppScreen.Main
+                })
+                AppScreen.Onboarding -> OnboardingScreen(onDone = {
+                    onOnboardingDone()
+                    tab = FgTab.CHECK
+                    screen = AppScreen.Main
+                })
+                AppScreen.Checking -> CheckingScreen(state.liveScan, state.progressCurrent, state.progressTotal)
+                AppScreen.Results -> ResultsScreen(
+                    items = state.items,
+                    onClose = { onClearResults(); screen = AppScreen.Main },
+                    onOpen = { screen = AppScreen.Detail(it.id, fromBatch = true) },
+                    onCheckMore = onSelectReceipts
+                )
+                is AppScreen.Detail -> {
+                    val item = state.items.firstOrNull { it.id == s.id }
+                    if (item == null) {
+                        LaunchedEffect(Unit) { screen = AppScreen.Main }
+                    } else {
+                        ResultDetailScreen(
+                            item = item,
+                            backIsClose = !s.fromBatch,
+                            onBack = { screen = if (s.fromBatch) AppScreen.Results else AppScreen.Main },
+                            onCheckAnother = onSelectReceipts
+                        )
+                    }
+                }
+                is AppScreen.Saved -> {
+                    val item = state.items.firstOrNull { it.id == s.id }
+                        ?: history.firstOrNull { it.item.id == s.id }?.item
+                    if (item == null) {
+                        LaunchedEffect(Unit) { screen = AppScreen.Main }
+                    } else {
+                        ResultDetailScreen(
+                            item = item,
+                            backIsClose = false,
+                            onBack = { tab = s.backTab; screen = AppScreen.Main },
+                            onCheckAnother = onSelectReceipts
+                        )
+                    }
+                }
+                AppScreen.Main -> Box(Modifier.fillMaxSize()) {
+                    AnimatedContent(
+                        targetState = tab,
+                        transitionSpec = {
+                            if (reduced) EnterTransition.None togetherWith ExitTransition.None
+                            else fadeIn(tween(260)) togetherWith fadeOut(tween(160))
                         },
-                        animationSpec = tween(durationMillis = if (reducedMotion) 0 else 180),
-                        label = "bottomNavContentColor"
-                    )
-
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .heightIn(min = 52.dp)
-                            .pressScale(
-                                interactionSource = interactionSource,
-                                pressedScale = 0.96f
+                        label = "tab"
+                    ) { t ->
+                        when (t) {
+                            FgTab.CHECK -> HomeScreen(
+                                recent = history,
+                                errorMessage = state.errorMessage,
+                                onSelectReceipts = onSelectReceipts,
+                                onOpenHelp = { tab = FgTab.HELP },
+                                onSeeAll = { tab = FgTab.HISTORY },
+                                onOpenEntry = { screen = AppScreen.Saved(it.item.id, FgTab.CHECK) },
+                                bottomPadding = bottomPadding
                             )
-                            .clip(pillShape)
-                            .semantics {
-                                role = Role.Tab
-                                selected = isSelected
-                            }
-                            .clickable(
-                                interactionSource = interactionSource,
-                                indication = ripple(
-                                    bounded = true,
-                                    color = Color(0x33BFD2FF)
-                                ),
-                                onClick = {
-                                    if (!isSelected) {
-                                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                        onSelectDestination(destination)
-                                    }
-                                }
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Icon(
-                                imageVector = if (isSelected) destination.selectedIcon else destination.unselectedIcon,
-                                contentDescription = null,
-                                tint = contentColor,
-                                modifier = Modifier.size(22.dp)
+                            FgTab.HISTORY -> HistoryScreen(
+                                entries = history,
+                                onClear = onClearHistory,
+                                onOpen = { screen = AppScreen.Saved(it.item.id, FgTab.HISTORY) },
+                                onCheck = onSelectReceipts,
+                                bottomPadding = bottomPadding
                             )
-                            Text(
-                                text = destination.label,
-                                style = TextStyle(
-                                    fontFamily = InterFontFamily,
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontSize = 13.sp,
-                                    lineHeight = 16.sp
-                                ),
-                                color = contentColor,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis
+                            FgTab.HELP -> HelpScreen(
+                                onSample = onSelectSample,
+                                onShowTutorial = { screen = AppScreen.Onboarding },
+                                bottomPadding = bottomPadding
                             )
                         }
                     }
+                    FloatingNav(tab, { tab = it }, Modifier.align(Alignment.BottomCenter))
                 }
             }
         }
