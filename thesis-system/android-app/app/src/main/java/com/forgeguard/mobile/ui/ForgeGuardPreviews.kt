@@ -25,8 +25,8 @@ private fun sampleAuthenticItem() = AnalyzedReceiptItem(
     ),
     classification = ClassificationResult(
         verdict = ReceiptVerdict.AUTHENTIC,
-        rawForgedProbability = 0.0001f,
-        confidence = 0.9999f,
+        rawForgedProbability = 0.03f,
+        confidence = 0.97f,
         latencyMs = 42.6,
         memoryUsedMb = 28.4,
         elaMetrics = ElaMetrics(
@@ -50,8 +50,8 @@ private fun sampleForgedItem() = AnalyzedReceiptItem(
     ),
     classification = ClassificationResult(
         verdict = ReceiptVerdict.FORGED,
-        rawForgedProbability = 0.9999f,
-        confidence = 0.9999f,
+        rawForgedProbability = 0.998f,
+        confidence = 0.998f,
         latencyMs = 44.1,
         memoryUsedMb = 29.1,
         elaMetrics = ElaMetrics(
@@ -82,10 +82,10 @@ private fun sampleInvalidItem() = AnalyzedReceiptItem(
     classification = null
 )
 
-@Preview(name = "Home Empty", showBackground = true, widthDp = 393, heightDp = 851)
+@Preview(name = "Home Empty", showBackground = true, backgroundColor = 0xFF0A101F, widthDp = 390, heightDp = 844)
 @Composable
 fun HomeEmptyPreview() {
-    ForgeGuardTheme {
+    ForgeGuardTheme(reducedMotionOverride = true) {
         ForgeGuardApp(
             state = AnalyzeUiState(),
             onSelectMultiple = {},
@@ -96,10 +96,29 @@ fun HomeEmptyPreview() {
     }
 }
 
-@Preview(name = "Authentic Result", showBackground = true, widthDp = 393, heightDp = 960)
+@Preview(name = "Forged Result", showBackground = true, backgroundColor = 0xFF0A101F, widthDp = 390, heightDp = 844)
+@Composable
+fun ForgedResultPreview() {
+    ForgeGuardTheme(reducedMotionOverride = true) {
+        ForgeGuardApp(
+            state = AnalyzeUiState(
+                items = listOf(
+                    sampleForgedItem(),
+                    sampleAuthenticItem()
+                )
+            ),
+            onSelectMultiple = {},
+            onSelectSingle = {},
+            onSelectSample = {},
+            onClearResults = {}
+        )
+    }
+}
+
+@Preview(name = "Authentic Result", showBackground = true, backgroundColor = 0xFF0A101F, widthDp = 390, heightDp = 844)
 @Composable
 fun AuthenticResultPreview() {
-    ForgeGuardTheme {
+    ForgeGuardTheme(reducedMotionOverride = true) {
         ForgeGuardApp(
             state = AnalyzeUiState(items = listOf(sampleAuthenticItem())),
             onSelectMultiple = {},
@@ -110,38 +129,10 @@ fun AuthenticResultPreview() {
     }
 }
 
-@Preview(name = "Forged Result", showBackground = true, widthDp = 393, heightDp = 960)
+@Preview(name = "Batch Multi-Receipt", showBackground = true, backgroundColor = 0xFF0A101F, widthDp = 390, heightDp = 1120)
 @Composable
-fun ForgedResultPreview() {
-    ForgeGuardTheme {
-        ForgeGuardApp(
-            state = AnalyzeUiState(items = listOf(sampleForgedItem())),
-            onSelectMultiple = {},
-            onSelectSingle = {},
-            onSelectSample = {},
-            onClearResults = {}
-        )
-    }
-}
-
-@Preview(name = "Invalid Rejection", showBackground = true, widthDp = 393, heightDp = 920)
-@Composable
-fun InvalidRejectionPreview() {
-    ForgeGuardTheme {
-        ForgeGuardApp(
-            state = AnalyzeUiState(items = listOf(sampleInvalidItem())),
-            onSelectMultiple = {},
-            onSelectSingle = {},
-            onSelectSample = {},
-            onClearResults = {}
-        )
-    }
-}
-
-@Preview(name = "Batch Summary", showBackground = true, widthDp = 393, heightDp = 1040)
-@Composable
-fun BatchSummaryPreview() {
-    ForgeGuardTheme {
+fun BatchMultiReceiptPreview() {
+    ForgeGuardTheme(reducedMotionOverride = true) {
         ForgeGuardApp(
             state = AnalyzeUiState(
                 items = listOf(
@@ -158,10 +149,24 @@ fun BatchSummaryPreview() {
     }
 }
 
-@Preview(name = "Live Scanning", showBackground = true, widthDp = 393, heightDp = 851)
+@Preview(name = "Invalid Rejection", showBackground = true, backgroundColor = 0xFF0A101F, widthDp = 390, heightDp = 844)
+@Composable
+fun InvalidRejectionPreview() {
+    ForgeGuardTheme(reducedMotionOverride = true) {
+        ForgeGuardApp(
+            state = AnalyzeUiState(items = listOf(sampleInvalidItem())),
+            onSelectMultiple = {},
+            onSelectSingle = {},
+            onSelectSample = {},
+            onClearResults = {}
+        )
+    }
+}
+
+@Preview(name = "Live Scanning", showBackground = true, backgroundColor = 0xFF0A101F, widthDp = 390, heightDp = 844)
 @Composable
 fun LiveScanningPreview() {
-    ForgeGuardTheme {
+    ForgeGuardTheme(reducedMotionOverride = true) {
         ForgeGuardApp(
             state = AnalyzeUiState(
                 isAnalyzing = true,
@@ -187,10 +192,10 @@ fun LiveScanningPreview() {
     }
 }
 
-@Preview(name = "Help & Privacy", showBackground = true, widthDp = 393, heightDp = 1080)
+@Preview(name = "Help & Privacy", showBackground = true, backgroundColor = 0xFF0A101F, widthDp = 390, heightDp = 1160)
 @Composable
 fun GuideLegalPreview() {
-    ForgeGuardTheme {
+    ForgeGuardTheme(reducedMotionOverride = true) {
         ForgeGuardApp(
             state = AnalyzeUiState(),
             initialDestination = ForgeGuardDestination.GUIDE_LEGAL,

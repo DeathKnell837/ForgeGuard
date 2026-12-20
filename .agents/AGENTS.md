@@ -62,6 +62,8 @@ This workspace customizations file provides context and instructions to the Anti
 >   - When pushing thesis prep changes: Push to `origin main`. The root `README.md` in `origin` must ALWAYS be the Academic Thesis Workspace Hub.
 >   - When deploying to Streamlit Cloud: Run `.\deploy-forgeguard.ps1` (or temporarily set root `README.md` to `thesis-system/README.md` for the `forgeguard` push, then restore the academic README for `origin`).
 >   - NEVER push the software system README directly to `origin/main` root.
+> * **Live Streamlit Cloud Verification:** Localhost checks alone are insufficient for ForgeGuard Web updates. After running `.\deploy-forgeguard.ps1`, always verify the live deployment at `https://forgeguard.streamlit.app/` (Dark Silk Prism theme, Nano Banana logo, real TensorFlow inference from canonical `thesis-system/models/`, hard input rejection, SOP 1--5 layout, and live PDF export).
+> * **Windows `.gitignore` Anchor Rule:** Always anchor root scratch folder ignores (`/ForgeGuard/`, never unanchored `ForgeGuard/`) so Windows case-insensitive matching does not ignore Kotlin package paths like `com/forgeguard/`. Keep Android build outputs, `keystore/`, `keystore.properties`, `*.jks`, `*.apk`, and `*.tflite` excluded from Git.
 
 > [!IMPORTANT]
 > **Rule 6: Canonical Approved Title is Final**
@@ -80,6 +82,8 @@ This workspace customizations file provides context and instructions to the Anti
 > * **NEVER** add new features, extra buttons, artificial logic, marketing text, or unapproved features to the system.
 > * When asked to improve the UI or design, focus **strictly on CSS visual refinement** (alignment, centering, spacing, surface contrast, clean typography, responsive layout).
 > * Keep all UI text, labels, and operational flows strictly identical to the approved thesis scope so that the system remains simple, robust, and directly defensible without adding unnecessary complexity to the thesis defense.
+> * **Dark Silk Prism Web Theme Lock:** ForgeGuard Web's signature **Dark Silk Prism** glassmorphism aesthetic (`thesis-system/webapp/premium_css.py` -- midnight obsidian-blue `rgb(9,16,34)` silk wave backdrop, cyan-violet top hairline accents, sleek underline nav, translucent dark-glass cards, and minimalist diagonal-arrow action bars) is **locked**. NEVER replace it with a light/white page or delete existing `premium_css.py` override blocks. Style all new web components natively in dark silk glass by appending scoped `#root .stApp ...` rules at the bottom of `premium_css.py` and mirroring byte-for-byte to root `premium_css.py`.
+> * **Canonical Brand Emblem:** Use the verified Nano Banana ForgeGuard shield emblem (`thesis-system/webapp/assets/forgeguard_logo.png` on Web; `drawable-nodpi/forgeguard_logo.png` and `mipmap-anydpi-v26` adaptive icons on Android) consistently across Web and Mobile.
 
 > [!CRITICAL]
 > **Rule 9: Canonical Manuscript Ground Truth (`THESIS1UNGAB_BACANTO`)**
@@ -109,6 +113,7 @@ This workspace customizations file provides context and instructions to the Anti
 * **Domain:** Image Forensics / Cybersecurity & Mobile Payment Security
 * **Scope:** Upload GCash downloadable transaction receipts (screenshots excluded per Section 1.4) → compute Error Level Analysis (ELA 90Q / 15x) → classify as authentic or forged using three CNN architectures (Basic CNN, ResNet50, MobileNetV2) → display comparative confidence scores, real inference latency, and forensic heatmaps.
 * **Live Demo:** [forgeguard.streamlit.app](https://forgeguard.streamlit.app/)
+* **Standalone Mobile App:** `thesis-system/android-app/` (Kotlin + Jetpack Compose + LiteRT, strictly offline, zero database, bundling ONLY SOP 5 winner `basic_cnn.tflite`, signed R8 Release APK at `thesis-system/android-app/release/ForgeGuard-Mobile-v1.0-release.apk`).
 
 ---
 

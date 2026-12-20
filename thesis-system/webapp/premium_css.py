@@ -5556,6 +5556,22 @@ div[data-testid="stDialog"] button[aria-label="Close"] {
 .fg-meaning-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .fg-meaning-card { background: rgba(10, 19, 36, 0.58); border: 1px solid rgba(132, 163, 211, 0.20); border-radius: 12px; padding: 13px 15px; font-size: 12.75px; color: #CBD5E1; line-height: 1.55; }
 .fg-meaning-title { font-size: 13.5px; font-weight: 700; color: #F1F5F9; margin-bottom: 4px; }
+.fg-faq-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
+.fg-faq-card {
+    background: rgba(10, 20, 42, 0.58);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(132, 163, 211, 0.20);
+    border-radius: 12px;
+    padding: 15px 16px;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+.fg-faq-card:hover {
+    border-color: rgba(56, 189, 248, 0.42);
+    background: rgba(14, 27, 54, 0.68);
+}
+.fg-faq-q { font-size: 13.5px; font-weight: 700; color: #F1F5F9; margin: 0 0 6px; line-height: 1.35; }
+.fg-faq-a { font-size: 12.75px; color: #CBD5E1; line-height: 1.55; margin: 0; }
 
 /* Uploader help ? button stays transparent inside dark theme */
 div[data-testid="stFileUploader"] label button,
@@ -5570,7 +5586,7 @@ div[data-testid="stTooltipHoverTarget"] button {
     .fg-batch-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 768px) {
-    .fg-rejection-grid, .fg-hypo-grid, .fg-meaning-grid { grid-template-columns: 1fr !important; }
+    .fg-rejection-grid, .fg-hypo-grid, .fg-meaning-grid, .fg-faq-grid { grid-template-columns: 1fr !important; }
     .fg-sop-nav { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
     [class*="st-key-fg-footer-links-"] div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:first-child,
     [class*="st-key-fg-footer-links-"] div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:last-child { display: none !important; }

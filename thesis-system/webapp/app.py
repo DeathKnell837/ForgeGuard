@@ -1210,16 +1210,19 @@ elif page == 'Guide & FAQ':
         f'</div></div>'
     )
     render_html('<div class="fg-subhead-kicker">Frequently Asked Questions</div>')
-    with st.container(key='fg-faq-list'):
-        for q, a in [
-            ('Why are phone screenshots excluded?', 'Screenshots include status bars, battery icons, and variable screen aspect ratios outside the controlled thesis dataset. Use GCash Download instead.'),
-            ('Why are scores suppressed for non-GCash images?', 'The hard validation gate blocks non-GCash uploads before CNN inference so misleading Authentic or Forged verdicts are never displayed or logged.'),
-            ('How many receipts can I upload at once?', 'Up to 10 downloadable GCash receipts per batch. Extra files beyond 10 are skipped with a clear notice.'),
-            ('Which model performed best?', 'Basic CNN ranked #1 (100.0% Composite Score: 94.58% Standard / 96.36% Compressed accuracy, zero false positives) and powers the offline ForgeGuard Mobile app.'),
-            ('Are uploaded images permanently stored?', 'No. Images are processed transiently in your active session. See Data Privacy Notice (RA 10173) for our 1-year post-acceptance research retention & deletion policy.'),
-        ]:
-            with st.expander(q, expanded=False):
-                st.markdown(f'<div style="font-size:13px;color:#CBD5E1;line-height:1.6;">{esc(a)}</div>', unsafe_allow_html=True)
+    faq_items = [
+        ('How do I save a downloadable GCash receipt?', 'Open the completed transaction in the GCash app and tap the Download icon to save the original receipt image directly to your gallery.'),
+        ('Why are phone screenshots excluded?', 'Screenshots include status bars, battery icons, and variable screen aspect ratios outside the controlled thesis dataset. Use GCash Download instead.'),
+        ('Why are scores suppressed for non-GCash images?', 'The hard validation gate blocks non-GCash uploads before CNN inference so misleading Authentic or Forged verdicts are never displayed or logged.'),
+        ('How many receipts can I upload at once?', 'Up to 10 downloadable GCash receipts per batch. Extra files beyond 10 are skipped with a clear notice.'),
+        ('Which model performed best?', 'Basic CNN ranked #1 (100.0% Composite Score: 94.58% Standard / 96.36% Compressed accuracy, zero false positives) and powers the offline ForgeGuard Mobile app.'),
+        ('Are uploaded images permanently stored?', 'No. Images are processed transiently in your active session. See Data Privacy Notice (RA 10173) for our 1-year post-acceptance research retention & deletion policy.'),
+    ]
+    faq_cards_html = ''.join(
+        f'<div class="fg-faq-card"><div class="fg-faq-q">{esc(q)}</div><div class="fg-faq-a">{esc(a)}</div></div>'
+        for q, a in faq_items
+    )
+    render_html(f'<div class="fg-faq-grid">{faq_cards_html}</div>')
 
     render_html('<div class="fg-subhead-kicker" style="margin-top:24px;">Legal &amp; Data Governance</div>')
     with st.container(key='fg-legal-cards'):

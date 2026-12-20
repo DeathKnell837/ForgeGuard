@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -17,14 +18,13 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CompareArrows
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -48,11 +48,16 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.forgeguard.mobile.model.CompareOverlayTarget
 import com.forgeguard.mobile.ui.theme.ForgeGuardPalette
+import com.forgeguard.mobile.ui.theme.ForgeGuardTokens
+import com.forgeguard.mobile.ui.theme.InterFontFamily
+import com.forgeguard.mobile.ui.theme.pressScale
 import kotlin.math.roundToInt
 
 /**
@@ -72,15 +77,15 @@ fun SplitCurtainCompare(
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         // Interactive drag surface
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(260.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(Color(0xFF0A1628))
+                .clip(RoundedCornerShape(12.dp))
+                .background(ForgeGuardPalette.Background)
                 .pointerInput(Unit) {
                     detectTapGestures { offset ->
                         if (size.width > 0) {
@@ -99,6 +104,7 @@ fun SplitCurtainCompare(
         ) {
             val density = LocalDensity.current
             val widthPx = with(density) { maxWidth.toPx() }
+            val heightPx = with(density) { maxHeight.toPx() }
             val dividerX = widthPx * splitFraction
 
             // Right/background layer: Highlights or Edit Scan
@@ -154,24 +160,25 @@ fun SplitCurtainCompare(
                     .background(Color.White)
             )
 
-            // Circular cobalt drag handle centered vertically on divider
+            // Circular primary-blue drag handle centered vertically on divider
             Surface(
                 modifier = Modifier
                     .offset {
+                        val handleHalfPx = with(density) { 19.dp.toPx() }
                         IntOffset(
-                            (dividerX - with(density) { 18.dp.toPx() }).roundToInt(),
-                            (with(density) { 130.dp.toPx() } - with(density) { 18.dp.toPx() }).roundToInt()
+                            (dividerX - handleHalfPx).roundToInt(),
+                            (heightPx / 2f - handleHalfPx).roundToInt()
                         )
                     }
-                    .size(36.dp),
+                    .size(38.dp),
                 shape = CircleShape,
-                color = ForgeGuardPalette.Cobalt,
+                color = ForgeGuardPalette.PrimaryBlue,
                 border = BorderStroke(2.dp, Color.White),
                 shadowElevation = 4.dp
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        imageVector = Icons.Rounded.CompareArrows,
+                        imageVector = ForgeGuardIcons.CompareSlider,
                         contentDescription = "Drag to compare",
                         tint = Color.White,
                         modifier = Modifier.size(18.dp)
@@ -196,38 +203,54 @@ fun SplitCurtainCompare(
             )
         }
 
-        // Toggle pill to switch right-side comparison layer
+        // Toggle pill to switch right-side comparison layer (>= 48dp tap targets)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Surface(
-                color = Color(0xFF172746),
+                color = ForgeGuardPalette.Card,
                 shape = RoundedCornerShape(999.dp),
-                border = BorderStroke(1.dp, ForgeGuardPalette.DeepNavyStroke)
+                border = BorderStroke(1.dp, ForgeGuardPalette.CardBorder)
             ) {
                 Row(
-                    modifier = Modifier.padding(3.dp),
-                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                    modifier = Modifier.padding(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     CompareOverlayTarget.entries.forEach { target ->
                         val selected = target == overlayTarget
+                        val pillInteraction = remember { MutableInteractionSource() }
                         Surface(
                             modifier = Modifier
+                                .heightIn(min = ForgeGuardTokens.MinTapTarget)
+                                .pressScale(pillInteraction)
                                 .clip(RoundedCornerShape(999.dp))
-                                .clickable { onToggleTarget(target) },
-                            color = if (selected) ForgeGuardPalette.Cobalt else Color.Transparent,
+                                .clickable(
+                                    interactionSource = pillInteraction,
+                                    indication = null,
+                                    role = Role.Tab,
+                                    onClick = { onToggleTarget(target) }
+                                ),
+                            color = if (selected) ForgeGuardPalette.PrimaryBlue else Color.Transparent,
                             shape = RoundedCornerShape(999.dp)
                         ) {
-                            Text(
-                                text = target.label,
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
-                                ),
-                                color = if (selected) Color.White else ForgeGuardPalette.TextOnDarkMuted,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
-                            )
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.padding(horizontal = 18.dp)
+                            ) {
+                                Text(
+                                    text = target.label,
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontFamily = InterFontFamily,
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                        fontSize = 13.sp
+                                    ),
+                                    color = if (selected) Color.White else ForgeGuardPalette.TextMuted,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
                         }
                     }
                 }
@@ -243,14 +266,21 @@ private fun CornerPill(
 ) {
     Surface(
         modifier = modifier,
-        color = Color(0xBF0A1628),
+        color = Color(0xD90A101F),
+        border = BorderStroke(1.dp, Color(0x33F1F5FF)),
         shape = RoundedCornerShape(6.dp)
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-            color = Color.White,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontFamily = InterFontFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 11.5.sp
+            ),
+            color = ForgeGuardPalette.TextPrimary,
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
         )
     }
 }
@@ -263,9 +293,9 @@ private fun PreviewLayerArtwork(
     modifier: Modifier = Modifier
 ) {
     val brush = when {
-        !isOverlay -> Brush.verticalGradient(listOf(Color(0xFF1D4ED8), Color(0xFF1E3A8A)))
-        isEditScan -> Brush.verticalGradient(listOf(Color(0xFF0F172A), Color(0xFF1E293B)))
-        else -> Brush.verticalGradient(listOf(Color(0xFF1E293B), Color(0xFF7C2D12)))
+        !isOverlay -> Brush.verticalGradient(listOf(Color(0xFF142A5E), Color(0xFF0E1D40)))
+        isEditScan -> Brush.verticalGradient(listOf(Color(0xFF0A101F), Color(0xFF152038)))
+        else -> Brush.verticalGradient(listOf(Color(0xFF141B2D), Color(0xFF4A1F18)))
     }
     Box(
         modifier = modifier.background(brush),
@@ -273,18 +303,18 @@ private fun PreviewLayerArtwork(
     ) {
         Canvas(modifier = Modifier.size(width = 124.dp, height = 186.dp)) {
             drawRoundRect(
-                color = if (isEditScan) Color(0xFF0F172A) else Color.White,
+                color = if (isEditScan) Color(0xFF111827) else Color(0xFFF1F5FF),
                 cornerRadius = CornerRadius(14f, 14f),
                 size = size
             )
             drawRoundRect(
-                color = Color(0xFF007DFE),
+                color = Color(0xFF2F6BFF),
                 size = Size(size.width, size.height * 0.21f),
                 cornerRadius = CornerRadius(14f, 14f)
             )
             if (isForged && isOverlay) {
                 drawCircle(
-                    color = if (isEditScan) Color(0xCC38BDF8) else Color(0xCCEF4444),
+                    color = if (isEditScan) Color(0xCC7FA6FF) else Color(0xCCFF6B7A),
                     radius = size.width * 0.26f,
                     center = Offset(size.width * 0.56f, size.height * 0.55f)
                 )
@@ -292,7 +322,7 @@ private fun PreviewLayerArtwork(
             for (row in 0..4) {
                 val y = size.height * (0.34f + row * 0.11f)
                 drawLine(
-                    color = if (isEditScan) Color(0xFF475569) else Color(0xFFCBD5E1),
+                    color = if (isEditScan) Color(0xFF35487A) else Color(0xFFCBD5E1),
                     start = Offset(size.width * 0.16f, y),
                     end = Offset(size.width * 0.84f, y),
                     strokeWidth = 6f
