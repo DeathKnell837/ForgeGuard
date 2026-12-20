@@ -1,0 +1,11 @@
+# Keep LiteRT / TensorFlow Lite runtime and JNI bindings intact under R8
+-keep class org.tensorflow.lite.** { *; }
+-keep interface org.tensorflow.lite.** { *; }
+-keep class com.google.ai.edge.litert.** { *; }
+-keep interface com.google.ai.edge.litert.** { *; }
+-keepclassmembers class org.tensorflow.lite.NativeInterpreterWrapper { *; }
+-keepclassmembers class org.tensorflow.lite.NativeInterpreterWrapperExperimental { *; }
+-keepclassmembers class org.tensorflow.lite.TensorImpl { *; }
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+-dontwarn org.tensorflow.lite.**
+-dontwarn com.google.ai.edge.litert.**

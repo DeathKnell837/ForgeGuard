@@ -179,7 +179,7 @@ models_backup_*/
 
 # Antigravity
 .agents/
-ForgeGuard/
+/ForgeGuard/
 
 # Virtual Environments & Scratch
 .venv*/
@@ -187,4 +187,16 @@ ForgeGuard/
 *.venv*
 scratch_*.png
 *.zip
+
+# Android build artifacts, signing secrets, and mobile model exports
+thesis-system/android-app/.gradle/
+thesis-system/android-app/build/
+thesis-system/android-app/app/build/
+thesis-system/android-app/local.properties
+thesis-system/android-app/keystore/
+thesis-system/android-app/keystore.properties
+*.jks
+*.keystore
+*.apk
+*.tflite
 

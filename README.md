@@ -48,8 +48,8 @@ Because proof-of-payment receipts shared over messaging platforms (Facebook Mess
 
 This study addresses this challenge through a **cross-architecture comparative evaluation of three Convolutional Neural Network (CNN) architectures**:
 1. **Basic CNN (Custom sequential baseline, ~11.2M parameters at 224&times;224 input)**
-2. **MobileNetV2 (Inverted residual mobile architecture, ~2.4M parameters)**
-3. **ResNet50 (Deep 50-layer residual network, ~24.1M parameters)**
+2. **MobileNetV2 (Inverted residual mobile architecture, ~3.4M parameters)**
+3. **ResNet50 (Deep 50-layer residual network, ~23.5M parameters)**
 
 Each architecture is evaluated across both **Standard (high-resolution downloadable)** and **Compressed (Facebook Messenger re-compressed)** conditions across accuracy, precision, recall, F1-score, steady-state latency, and peak memory footprint.
 
@@ -80,12 +80,44 @@ All architectures were benchmarked under identical hardware conditions on the ba
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---|
 | **Basic CNN** | Standard | **94.58% &plusmn; 0.99%** | Baseline | **100.00% &plusmn; 0.00%** | **89.20% &plusmn; 1.97%** | **94.28% &plusmn; 1.09%** | **52.28 &plusmn; 0.90 ms** | **1004.9 MB** | **~11.2M** | **100.00%** | Most balanced, dependable model for uncompressed receipts; zero false alarms (mean FP=0 of 112 authentic). |
 | **Basic CNN** | Compressed | **96.36% &plusmn; 1.03%** | **+1.78%** | **100.00% &plusmn; 0.00%** | **92.74% &plusmn; 2.05%** | **96.22% &plusmn; 1.10%** | **34.25 &plusmn; 2.38 ms** | **1019.1 MB** | **~11.2M** | **100.00%** | Top-performing architecture under Messenger compression; zero false alarms with 92.74% fraud detection rate. |
-| **MobileNetV2** | Standard | **82.93% &plusmn; 1.53%** | Baseline | **94.53% &plusmn; 1.73%** | **70.09% &plusmn; 2.53%** | **80.47% &plusmn; 1.93%** | **56.21 &plusmn; 0.89 ms** | **1010.0 MB** | **~2.4M** | **73.11%** | Inverted residual mobile architecture; lightweight ~2.4M parameter footprint catching AI-generated fakes reliably. |
-| **MobileNetV2** | Compressed | **89.87% &plusmn; 1.33%** | **+6.94%** | **100.00% &plusmn; 0.00%** | **79.82% &plusmn; 2.65%** | **88.76% &plusmn; 1.64%** | **38.48 &plusmn; 1.05 ms** | **1021.0 MB** | **~2.4M** | **72.85%** | Strong resilience under compression with +6.94% accuracy gain and zero false alarms. |
-| **ResNet50** | Standard | **49.78% &plusmn; 0.00%** | Baseline | **0.00% &plusmn; 0.00%** | **0.00% &plusmn; 0.00%** | **0.00% &plusmn; 0.00%** | **79.11 &plusmn; 2.91 ms** | **1017.4 MB** | **~24.1M** | **0.00%** | Frozen ImageNet base failed to learn ELA residual signal, classifying every receipt as Authentic. |
-| **ResNet50** | Compressed | **49.78% &plusmn; 0.00%** | **+0.00%** | **0.00% &plusmn; 0.00%** | **0.00% &plusmn; 0.00%** | **0.00% &plusmn; 0.00%** | **61.34 &plusmn; 1.47 ms** | **1022.1 MB** | **~24.1M** | **0.00%** | Heavy 24.1M footprint; highest end-to-end latency with zero forgery discrimination under frozen backbone. |
+| **MobileNetV2** | Standard | **82.93% &plusmn; 1.53%** | Baseline | **94.53% &plusmn; 1.73%** | **70.09% &plusmn; 2.53%** | **80.47% &plusmn; 1.93%** | **56.21 &plusmn; 0.89 ms** | **1010.0 MB** | **~3.4M** | **73.11%** | Inverted residual mobile architecture; lightweight ~3.4M parameter footprint catching AI-generated fakes reliably. |
+| **MobileNetV2** | Compressed | **89.87% &plusmn; 1.33%** | **+6.94%** | **100.00% &plusmn; 0.00%** | **79.82% &plusmn; 2.65%** | **88.76% &plusmn; 1.64%** | **38.48 &plusmn; 1.05 ms** | **1021.0 MB** | **~3.4M** | **72.85%** | Strong resilience under compression with +6.94% accuracy gain and zero false alarms. |
+| **ResNet50** | Standard | **49.78% &plusmn; 0.00%** | Baseline | **0.00% &plusmn; 0.00%** | **0.00% &plusmn; 0.00%** | **0.00% &plusmn; 0.00%** | **79.11 &plusmn; 2.91 ms** | **1017.4 MB** | **~23.5M** | **0.00%** | Frozen ImageNet base failed to learn ELA residual signal, classifying every receipt as Authentic. |
+| **ResNet50** | Compressed | **49.78% &plusmn; 0.00%** | **+0.00%** | **0.00% &plusmn; 0.00%** | **0.00% &plusmn; 0.00%** | **0.00% &plusmn; 0.00%** | **61.34 &plusmn; 1.47 ms** | **1022.1 MB** | **~23.5M** | **0.00%** | Heavy ~23.5M footprint; highest end-to-end latency with zero forgery discrimination under frozen backbone. |
+
+### SOP 2 Forgery Subtype Performance (Section 2.8, 5-Seed Mean &plusmn; SD)
+
+Subtype-specific accuracy isolates Digitally Edited (`n=56`) and Programmatically Generated (`n=57`) receipts against the Authentic pool (`n=112`) per seed (`ddof=0`):
+
+| Architecture | Condition | Edited Accuracy | Generated Accuracy | Edited Recall | Generated Recall |
+|:---|:---:|:---:|:---:|:---:|:---:|
+| **Basic CNN** | Standard | 92.74% &plusmn; 1.33% | 100.00% &plusmn; 0.00% | 78.21% &plusmn; 3.98% | 100.00% &plusmn; 0.00% |
+| **Basic CNN** | Compressed | 95.12% &plusmn; 1.38% | 100.00% &plusmn; 0.00% | 85.36% &plusmn; 4.13% | 100.00% &plusmn; 0.00% |
+| **MobileNetV2** | Standard | 77.14% &plusmn; 2.05% | 97.28% &plusmn; 0.89% | 39.64% &plusmn; 5.10% | 100.00% &plusmn; 0.00% |
+| **MobileNetV2** | Compressed | 86.43% &plusmn; 1.78% | 100.00% &plusmn; 0.00% | 59.29% &plusmn; 5.35% | 100.00% &plusmn; 0.00% |
+| **ResNet50** | Standard | 66.67% &plusmn; 0.00% | 66.27% &plusmn; 0.00% | 0.00% &plusmn; 0.00% | 0.00% &plusmn; 0.00% |
+| **ResNet50** | Compressed | 66.67% &plusmn; 0.00% | 66.27% &plusmn; 0.00% | 0.00% &plusmn; 0.00% | 0.00% &plusmn; 0.00% |
 
 > **Key Takeaway:** Simpler, compact convolutional architectures (Basic CNN and MobileNetV2) decisively outperform heavy 50-layer deep networks for 224&times;224 ELA digital receipt verification. Section 2.10 Composite Scoring ranks Basic CNN as the optimal architecture for local merchant deployment.
+
+---
+
+## System Upgrades (Web Platform & Standalone Mobile APK)
+
+### ForgeGuard Web Platform (`thesis-system/webapp/`)
+* **Plain-Language Consumer UI (Nano Banana Branding):** Zero-jargon, zero-emoji interface (`Check Receipt` | `Model Comparison` | `Help & FAQ`) with a single split hero (headline, 3-step flow, upload zone, sample chips, and a visual "What to upload" Accepted vs. Not Accepted guide), the ForgeGuard shield logo and favicon, and verified zero horizontal overflow across desktop (`1440px`), tablet (`768px`), and mobile (`375px`).
+* **Real-Time Scan & Interactive Comparison:** A live receipt scan card reports four genuine pipeline stages with measured milliseconds (format check, ELA pixel scan, Basic CNN, MobileNetV2 and ResNet50, with no artificial delays), followed by a plain-language verdict banner (`Looks Authentic` or `Warning: Signs of Forgery Detected`) and a draggable before/after `Compare` slider alongside `Original Receipt`, `Edit Scan`, and `Highlighted Changes` views.
+* **Welcome Overview, Help & FAQ, and Legal Dialogs:** Dedicated `Help & FAQ` navigation tab (step-by-step GCash download guide, plain result explanations, merchant FAQs) alongside footer-accessible `Terms & Conditions / User Agreement` and `Data Privacy Notice (RA 10173)` modal dialogs covering research purpose, 1-year post-acceptance retention/deletion policy, right to withdraw, session-only inference, and zero GCash server access.
+* **Hard GCash Receipt Rejection Gate (`receipt_validator.py`):** Validates portrait geometry, resolution, GCash blue palette/framing, white body contrast, and screenshot/dark-bar rejection before CNN execution. Invalid uploads are blocked with zero verdict cards and zero benchmark log entries.
+* **Multiple / Bulk Upload (Max 10 per Batch):** Supports 1–10 downloadable GCash receipts per run with individual gate validation, warning enforcement above 10 files, Batch Summary Table, expandable per-receipt inspection panels, and downloadable Batch Report PDF.
+* **Strictly Ordered SOP 1–5 Comparison & Exports (`report_generator.py`):** Reordered Model Comparison (`SOP 1 -> SOP 2 -> SOP 3 -> SOP 4 -> SOP 5`) with jump-nav links, interactive Confusion Matrices (`Authentic` vs. `Forged`), Section 2.8 SOP 2 subtype visuals, downloadable 3-page A4 SOP Comparison PDF (`14,157 bytes`), CSV export, and Print View.
+
+### ForgeGuard Mobile APK (`thesis-system/android-app/`)
+* **Standalone Winning Model Only:** Native Kotlin + Jetpack Compose Android app shipping strictly the winning SOP 5 **Basic CNN** converted to TensorFlow Lite / LiteRT float16 (`basic_cnn.tflite`, `22,345,024` bytes / `21.31 MB`, max Keras-vs-TFLite delta `0.000134 < 0.01`). `MobileNetV2` and `ResNet50` are intentionally excluded.
+* **Offline & Zero Database:** Runs 100% on-device with no `INTERNET` permission, no Room/SQLite/DataStore persistence, and ephemeral in-memory state.
+* **On-Device Parity & Features:** Mirrors the exact calibrated `GcashReceiptValidator` thresholds, JPEG Q=90 / 15.0x ELA preprocessing (`ElaPreprocessor`), `PickMultipleVisualMedia(10)` batch picker, Quick Sample pills, Original/ELA/Heatmap segmented viewer, and `Guide & Legal` screen (including RA 10173 notice).
+* **Plain-Language Mobile UI:** `Check Receipt` and `Help & Privacy` screens, a real-time viewfinder scan (actual validator, ELA, and LiteRT stages with measured milliseconds), a thumb-draggable before/after `Compare` curtain, and a collapsed `Technical Details` section.
+* **Signed Release Artifact:** `thesis-system/android-app/release/ForgeGuard-Mobile-v1.0-release.apk` (`40,434,518` bytes / `38.56 MB`, R8 minified and resource-shrunk, APK Signature Scheme v2 and v3 verified with `apksigner`, RSA 2048, Gradle 8.14.3, AGP 8.9.1, Kotlin 2.1.20, LiteRT 1.2.0, `14/14` JVM unit tests passing for both debug and release variants). The signing keystore and `*.apk` binaries are git-ignored and distributed outside the repository.
 
 ---
 
@@ -139,9 +171,11 @@ THESIS/
     ├── dataset/                        # Empirical Dataset (1:1 balanced evaluation: 456 base receipts)
     │   ├── authentic/                  # 228 authentic receipts (highres & compressed)
     │   └── forged/                     # 849 forged receipts (stratified attack vectors)
-    ├── models/                         # Serialized weights (.keras) & evaluation_metrics.json
-    ├── preprocessing/                  # Error Level Analysis (ELA) signal pipeline
+    ├── models/                         # Serialized weights (.keras, basic_cnn.tflite) & evaluation_metrics.json
+    ├── preprocessing/                  # ELA engine, receipt_validator.py, report_generator.py & export_tflite.py
+    ├── tests/                          # Unit tests (test_consultation_upgrades.py)
     ├── generator/                      # GCash template synthesis engine
+    ├── android-app/                    # Standalone Basic CNN offline Android app & release/ debug APK
     └── webapp/                         # Streamlit application source & premium CSS
 ```
 

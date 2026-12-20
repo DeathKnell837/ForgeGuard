@@ -1,0 +1,13 @@
+# Secrets & machine-local configs
+keystore/
+keystore.properties
+local.properties
+
+# Gradle & Android build artifacts
+.gradle/
+build/
+app/build/
+captures/
+.cxx/
+*.iml
+.idea/
