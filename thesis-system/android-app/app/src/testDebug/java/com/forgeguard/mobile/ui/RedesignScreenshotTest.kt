@@ -220,6 +220,47 @@ class RedesignScreenshotTest {
     @Test fun s16_help() { render { app(AppScreen.Main, FgTab.HELP) }; capture("16_help") }
     @Test fun s17_homeLargeText() { render(fontScale = 1.15f) { app(AppScreen.Main) }; capture("17_home_fontscale115") }
 
+    /** Launcher icon: full layers, circle mask, rounded-square mask and the themed (monochrome) icon. */
+    @Test fun s00_launcherIcon() {
+        val ctx = RuntimeEnvironment.getApplication()
+        fun layer(id: Int) = requireNotNull(androidx.core.content.ContextCompat.getDrawable(ctx, id))
+        val bg = layer(com.forgeguard.mobile.R.drawable.ic_launcher_background)
+        val fg = layer(com.forgeguard.mobile.R.drawable.ic_launcher_foreground)
+        val mono = layer(com.forgeguard.mobile.R.drawable.ic_launcher_monochrome)
+        val s = 432
+        val gap = 40
+        val out = Bitmap.createBitmap(gap + 4 * (s + gap), s + 2 * gap, Bitmap.Config.ARGB_8888)
+        val c = Canvas(out)
+        c.drawColor(0xFF2A2F3A.toInt())
+        fun tile(i: Int, mask: android.graphics.Path?, layers: List<android.graphics.drawable.Drawable>, base: Int? = null) {
+            val t = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888)
+            val tc = Canvas(t)
+            if (base != null) tc.drawColor(base)
+            layers.forEach { it.setBounds(0, 0, s, s); it.draw(tc) }
+            val x = (gap + i * (s + gap)).toFloat()
+            val y = gap.toFloat()
+            c.save()
+            c.translate(x, y)
+            if (mask != null) c.clipPath(mask)
+            c.drawBitmap(t, 0f, 0f, null)
+            c.restore()
+        }
+        // The launcher shows the middle 72/108 of the layers; scale the masks to that window.
+        val inset = s * 18f / 108f
+        val circle = android.graphics.Path().apply { addCircle(s / 2f, s / 2f, s / 2f - inset, android.graphics.Path.Direction.CW) }
+        val squircle = android.graphics.Path().apply {
+            addRoundRect(inset, inset, s - inset, s - inset, s * 0.16f, s * 0.16f, android.graphics.Path.Direction.CW)
+        }
+        tile(0, null, listOf(bg, fg))
+        tile(1, circle, listOf(bg, fg))
+        tile(2, squircle, listOf(bg, fg))
+        mono.setTint(0xFF0B1A3A.toInt())
+        tile(3, circle, listOf(mono), base = 0xFFD5E3FF.toInt())
+        val f = File(outDir, "00_launcher_icon.png")
+        FileOutputStream(f).use { out.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        assertTrue(f.length() > 1000)
+    }
+
     @Test fun s18_forgedLargeText() {
         val it = item("f", "sample_edited.jpg", ReceiptVerdict.FORGED, 0.998f, images = true, sampleAsset = "samples/edited.jpg")
         render(fontScale = 1.15f) { ResultDetailScreen(it, {}, true, {}) }
