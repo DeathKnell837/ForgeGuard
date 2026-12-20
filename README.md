@@ -9,6 +9,7 @@
 [![Live web app](https://img.shields.io/badge/Live_web_app-forgeguard.streamlit.app-2B64F2?style=for-the-badge&logo=streamlit&logoColor=white)](https://forgeguard.streamlit.app/)
 [![Android](https://img.shields.io/badge/Android-Offline_APK-3DDC97?style=for-the-badge&logo=android&logoColor=white)](#android-app)
 [![Thesis](https://img.shields.io/badge/NDMC_BSCS-Thesis_2026--2027-7C5CFF?style=for-the-badge)](#the-research)
+[![Open In Colab](https://img.shields.io/badge/Retrain_model-Open_in_Colab-F9AB00?style=for-the-badge&logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/DeathKnell837/ForgeGuard/blob/main/thesis-system/training/ForgeGuard_Retrain_AI_Colab.ipynb)
 
 </div>
 
@@ -60,7 +61,7 @@ THESIS/
 │   ├── android-app/             Kotlin + Jetpack Compose offline app
 │   ├── preprocessing/           ELA engine, receipt validator, report generator, TFLite export
 │   ├── models/                  Trained .keras models, basic_cnn.tflite, evaluation metrics
-│   ├── training/                Training notebooks and train.py
+│   ├── training/                Training notebooks and train.py (retrain: ForgeGuard_Retrain_AI_Colab.ipynb)
 │   ├── evaluate_*.py            5-seed balanced and compressed evaluation
 │   ├── dataset/                 Authentic and forged receipt dataset
 │   └── tests/                   Python tests
