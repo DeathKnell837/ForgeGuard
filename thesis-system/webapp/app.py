@@ -621,20 +621,21 @@ else:
     def open_privacy_modal(): st.session_state['_fg_inline_modal'] = 'privacy'
 
 
-def render_footer(key_prefix):
+def render_footer(key_prefix, show_links=True):
     render_html(
         '<div class="fg-footer"><div class="fg-scope-disclaimer">'
         'Forensic Delimitation: Classifies image manipulation and compression artifacts using Error Level Analysis (ELA) and Convolutional Neural Networks. Does not connect to or verify financial records on GCash or banking servers.'
         '</div></div>'
     )
-    with st.container(key=f'fg-footer-links-{key_prefix}'):
-        _, fc2, fc3, _ = st.columns([0.18, 0.32, 0.32, 0.18])
-        with fc2:
-            if st.button('Terms & Conditions / User Agreement', key=f'{key_prefix}_terms_btn', use_container_width=True):
-                open_terms_modal()
-        with fc3:
-            if st.button('Data Privacy Notice (RA 10173)', key=f'{key_prefix}_privacy_btn', use_container_width=True):
-                open_privacy_modal()
+    if show_links:
+        with st.container(key=f'fg-footer-links-{key_prefix}'):
+            _, fc2, fc3, _ = st.columns([0.18, 0.32, 0.32, 0.18])
+            with fc2:
+                if st.button('Terms & Conditions / User Agreement', key=f'{key_prefix}_terms_btn', use_container_width=True):
+                    open_terms_modal()
+            with fc3:
+                if st.button('Data Privacy Notice (RA 10173)', key=f'{key_prefix}_privacy_btn', use_container_width=True):
+                    open_privacy_modal()
     if not hasattr(st, 'dialog'):
         am = st.session_state.get('_fg_inline_modal')
         if am in ('terms', 'privacy'):
@@ -1209,22 +1210,24 @@ elif page == 'Guide & FAQ':
         f'</div></div>'
     )
     render_html('<div class="fg-subhead-kicker">Frequently Asked Questions</div>')
-    for q, a in [
-        ('Why are phone screenshots excluded?', 'Screenshots include status bars, battery icons, and variable screen aspect ratios outside the controlled thesis dataset. Use GCash Download instead.'),
-        ('Why are scores suppressed for non-GCash images?', 'The hard validation gate blocks non-GCash uploads before CNN inference so misleading Authentic or Forged verdicts are never displayed or logged.'),
-        ('How many receipts can I upload at once?', 'Up to 10 downloadable GCash receipts per batch. Extra files beyond 10 are skipped with a clear notice.'),
-        ('Which model performed best?', 'Basic CNN ranked #1 (100.0% Composite Score: 94.58% Standard / 96.36% Compressed accuracy, zero false positives) and powers the offline ForgeGuard Mobile app.'),
-        ('Are uploaded images permanently stored?', 'No. Images are processed transiently in your active session. See Data Privacy Notice (RA 10173) for our 1-year post-acceptance research retention & deletion policy.'),
-    ]:
-        with st.expander(q, expanded=False):
-            st.markdown(f'<div style="font-size:13px;color:#CBD5E1;line-height:1.6;">{esc(a)}</div>', unsafe_allow_html=True)
+    with st.container(key='fg-faq-list'):
+        for q, a in [
+            ('Why are phone screenshots excluded?', 'Screenshots include status bars, battery icons, and variable screen aspect ratios outside the controlled thesis dataset. Use GCash Download instead.'),
+            ('Why are scores suppressed for non-GCash images?', 'The hard validation gate blocks non-GCash uploads before CNN inference so misleading Authentic or Forged verdicts are never displayed or logged.'),
+            ('How many receipts can I upload at once?', 'Up to 10 downloadable GCash receipts per batch. Extra files beyond 10 are skipped with a clear notice.'),
+            ('Which model performed best?', 'Basic CNN ranked #1 (100.0% Composite Score: 94.58% Standard / 96.36% Compressed accuracy, zero false positives) and powers the offline ForgeGuard Mobile app.'),
+            ('Are uploaded images permanently stored?', 'No. Images are processed transiently in your active session. See Data Privacy Notice (RA 10173) for our 1-year post-acceptance research retention & deletion policy.'),
+        ]:
+            with st.expander(q, expanded=False):
+                st.markdown(f'<div style="font-size:13px;color:#CBD5E1;line-height:1.6;">{esc(a)}</div>', unsafe_allow_html=True)
 
-    render_html('<div class="fg-subhead-kicker">Legal &amp; Data Governance</div>')
-    lg1, lg2 = st.columns(2, gap='small')
-    with lg1:
-        if st.button('Terms & Conditions / User Agreement', key='fg_guide_terms_btn', use_container_width=True):
-            open_terms_modal()
-    with lg2:
-        if st.button('Data Privacy Notice (RA 10173)', key='fg_guide_privacy_btn', use_container_width=True):
-            open_privacy_modal()
-    render_footer('guide')
+    render_html('<div class="fg-subhead-kicker" style="margin-top:24px;">Legal &amp; Data Governance</div>')
+    with st.container(key='fg-legal-cards'):
+        lg1, lg2 = st.columns(2, gap='small')
+        with lg1:
+            if st.button('Terms & Conditions / User Agreement', key='fg_guide_terms_btn', use_container_width=True):
+                open_terms_modal()
+        with lg2:
+            if st.button('Data Privacy Notice (RA 10173)', key='fg_guide_privacy_btn', use_container_width=True):
+                open_privacy_modal()
+    render_footer('guide', show_links=False)

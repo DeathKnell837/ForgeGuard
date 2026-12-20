@@ -5266,13 +5266,187 @@ div[data-testid="stDownloadButton"] button:hover {
 .fg-kpi-invalid { border-top: 2px solid #F59E0B; } .fg-kpi-invalid .fg-kpi-val { color: #FBBF24; }
 .fg-kpi-total { border-top: 2px solid #60A5FA; }
 
-/* Dark Glass Export Bar + SOP Jump Header + SOP 2 Bars + Winner Banner */
-.st-key-fg-export-bar {
-    background: rgba(11, 22, 42, 0.70); border: 1px solid rgba(132, 163, 211, 0.24);
-    border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; backdrop-filter: blur(12px);
+/* Dark Glass Export Bar (Signature Prism Top Hairline + Cohesive Rounded Buttons) */
+#root .stApp .st-key-fg-export-bar {
+    position: relative !important;
+    overflow: hidden !important;
+    background: linear-gradient(180deg, rgba(16, 30, 56, 0.72) 0%, rgba(10, 20, 40, 0.78) 100%) !important;
+    border: 1px solid rgba(124, 166, 224, 0.24) !important;
+    border-radius: 14px !important;
+    padding: 16px 20px !important;
+    margin-bottom: 14px !important;
+    backdrop-filter: blur(12px) !important;
+    box-shadow: inset 0 1px 0 rgba(190, 226, 255, 0.08), 0 14px 32px rgba(3, 8, 18, 0.30) !important;
+}
+#root .stApp .st-key-fg-export-bar::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1.5px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent 16%, rgba(94, 234, 212, 0.78) 40%, rgba(98, 185, 255, 0.88) 52%, rgba(168, 123, 255, 0.78) 64%, transparent 84%);
+}
+#root .stApp .st-key-fg-export-bar div[data-testid="stHorizontalBlock"] {
+    align-items: center !important;
+}
+#root .stApp .st-key-fg-export-bar div[data-testid="stDownloadButton"] button,
+#root .stApp .st-key-fg-export-bar div[data-testid="stButton"] button,
+#root .stApp .st-key-fg-export-bar div[data-testid="stDownloadButton"] button[data-testid="stBaseButton-secondary"],
+#root .stApp .st-key-fg-export-bar div[data-testid="stButton"] button[data-testid="stBaseButton-secondary"] {
+    width: 100% !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+    padding: 0 16px !important;
+    border-radius: 10px !important;
+    background: rgba(15, 27, 52, 0.72) !important;
+    border: 1px solid rgba(148, 163, 184, 0.28) !important;
+    border-left: 1px solid rgba(148, 163, 184, 0.28) !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.28) !important;
+    box-shadow: none !important;
+    color: #E2E8F0 !important;
+    font-family: var(--fg-sans) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    white-space: nowrap !important;
+    transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease, box-shadow 180ms ease !important;
+}
+#root .stApp .st-key-fg-export-bar div[data-testid="stDownloadButton"] button *,
+#root .stApp .st-key-fg-export-bar div[data-testid="stButton"] button * {
+    color: inherit !important;
+    fill: currentColor !important;
+    margin: 0 !important;
+}
+#root .stApp .st-key-fg-export-bar div[data-testid="stDownloadButton"] button:hover,
+#root .stApp .st-key-fg-export-bar div[data-testid="stButton"] button:hover {
+    background: rgba(30, 58, 138, 0.38) !important;
+    border-color: rgba(56, 189, 248, 0.58) !important;
+    color: #FFFFFF !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 6px 18px rgba(14, 116, 144, 0.22) !important;
+}
+#root .stApp .st-key-fg-export-bar div[data-testid="stDownloadButton"] button[kind="primary"],
+#root .stApp .st-key-fg-export-bar div[data-testid="stDownloadButton"] button[data-testid="stBaseButton-primary"] {
+    background: linear-gradient(135deg, #2563EB 0%, #38BDF8 100%) !important;
+    border: 1px solid rgba(147, 197, 253, 0.52) !important;
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+#root .stApp .st-key-fg-export-bar div[data-testid="stDownloadButton"] button[kind="primary"]:hover,
+#root .stApp .st-key-fg-export-bar div[data-testid="stDownloadButton"] button[data-testid="stBaseButton-primary"]:hover {
+    background: linear-gradient(135deg, #1D4ED8 0%, #0EA5E9 100%) !important;
+    border-color: rgba(186, 230, 253, 0.78) !important;
+    box-shadow: 0 8px 24px rgba(56, 189, 248, 0.36) !important;
+    color: #FFFFFF !important;
 }
 .fg-export-title { font-size: 16px; font-weight: 700; color: #F8FAFC; letter-spacing: -0.015em; }
 .fg-export-sub { font-size: 12.25px; color: #94A3B8; margin-top: 2px; line-height: 1.4; }
+
+/* Dark Silk Glass FAQ Accordions & Legal Governance Cards */
+#root .stApp .st-key-fg-faq-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+}
+#root .stApp .st-key-fg-faq-list > div[data-testid="stElementContainer"] {
+    margin: 0 !important;
+}
+#root .stApp .st-key-fg-faq-list div[data-testid="stExpander"] {
+    margin: 0 !important;
+    background: rgba(10, 20, 42, 0.60) !important;
+    border: 1px solid rgba(148, 163, 184, 0.16) !important;
+    border-radius: 12px !important;
+    backdrop-filter: blur(12px) !important;
+    box-shadow: 0 6px 18px rgba(2, 8, 23, 0.22) !important;
+    overflow: hidden !important;
+    transition: border-color 180ms ease, background 180ms ease !important;
+}
+#root .stApp .st-key-fg-faq-list div[data-testid="stExpander"]:hover,
+#root .stApp .st-key-fg-faq-list div[data-testid="stExpander"]:has(details[open]) {
+    border-color: rgba(56, 189, 248, 0.45) !important;
+    background: rgba(14, 27, 54, 0.72) !important;
+}
+#root .stApp .st-key-fg-faq-list div[data-testid="stExpander"] details {
+    background: transparent !important;
+    border: none !important;
+}
+#root .stApp .st-key-fg-faq-list div[data-testid="stExpander"] summary {
+    padding: 13px 16px !important;
+    background: transparent !important;
+    border: none !important;
+    color: #F1F5F9 !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+}
+#root .stApp .st-key-fg-faq-list div[data-testid="stExpander"] details[open] summary {
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
+}
+#root .stApp .st-key-fg-faq-list div[data-testid="stExpander"] summary p {
+    color: #F1F5F9 !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    margin: 0 !important;
+}
+#root .stApp .st-key-fg-faq-list div[data-testid="stExpander"] summary:hover p {
+    color: #7DD3FC !important;
+}
+#root .stApp .st-key-fg-faq-list div[data-testid="stExpander"] summary svg {
+    color: #62B9FF !important;
+    fill: #62B9FF !important;
+}
+#root .stApp .st-key-fg-faq-list div[data-testid="stExpander"] details:not([open]) [data-testid="stExpanderDetails"] {
+    display: none !important;
+}
+#root .stApp .st-key-fg-faq-list div[data-testid="stExpander"] [data-testid="stExpanderDetails"] {
+    padding: 12px 16px 14px !important;
+    background: rgba(7, 15, 32, 0.32) !important;
+    border: none !important;
+    color: #CBD5E1 !important;
+}
+
+#root .stApp .st-key-fg-legal-cards div[data-testid="stButton"] button,
+#root .stApp .st-key-fg-legal-cards div[data-testid="stButton"] button[data-testid="stBaseButton-secondary"] {
+    height: 46px !important;
+    min-height: 46px !important;
+    border-radius: 10px !important;
+    background: rgba(15, 27, 52, 0.72) !important;
+    border: 1px solid rgba(148, 163, 184, 0.24) !important;
+    border-left: 1px solid rgba(148, 163, 184, 0.24) !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.24) !important;
+    color: #E2E8F0 !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    box-shadow: 0 6px 18px rgba(2, 8, 23, 0.24) !important;
+    backdrop-filter: blur(10px) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease !important;
+}
+#root .stApp .st-key-fg-legal-cards div[data-testid="stButton"] button::before {
+    content: none !important;
+    display: none !important;
+}
+#root .stApp .st-key-fg-legal-cards div[data-testid="stButton"] button::after {
+    content: "\2197" !important;
+    font-size: 12px !important;
+    color: #7DD3FC !important;
+    opacity: 0.8 !important;
+}
+#root .stApp .st-key-fg-legal-cards div[data-testid="stButton"] button * {
+    color: inherit !important;
+}
+#root .stApp .st-key-fg-legal-cards div[data-testid="stButton"] button:hover {
+    background: rgba(30, 58, 138, 0.36) !important;
+    border-color: rgba(56, 189, 248, 0.56) !important;
+    color: #FFFFFF !important;
+    transform: translateY(-1px) !important;
+}
 
 .fg-sop-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px; }
 .fg-sop-pill {
