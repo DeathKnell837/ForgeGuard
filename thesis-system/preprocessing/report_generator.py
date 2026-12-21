@@ -1,5 +1,5 @@
 """
-Executive Report Generator -- ForgeGuard Thesis System
+Report Generator -- ForgeGuard Thesis System
 =======================================================
 Generates A4 ReportLab PDF reports and ASCII CSV exports strictly aligned with
 SOP 1 -> SOP 2 -> SOP 3 -> SOP 4 -> SOP 5, using pure ASCII text (no emojis,
@@ -15,14 +15,13 @@ from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
-from reportlab.graphics.charts.barcharts import VerticalBarChart
-from reportlab.graphics.shapes import Drawing, Rect, String
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import (
     HRFlowable,
+    KeepTogether,
     PageBreak,
     Paragraph,
     SimpleDocTemplate,
@@ -194,280 +193,151 @@ def compute_sop2_metrics(metrics: Dict[str, Any]) -> Dict[str, Any]:
     return results
 
 
+INK = colors.HexColor("#0F172A")
+TEXT = colors.HexColor("#334155")
+FAINT = colors.HexColor("#94A3B8")
+RULE = colors.HexColor("#E2E8F0")
+HEAD_BG = colors.HexColor("#F1F5F9")
+ACCENT = colors.HexColor("#2563EB")
+SOFT_BG = colors.HexColor("#F8FAFC")
+
+CONDITIONS: List[Tuple[str, str]] = [("Standard", ""), ("Compressed", "_Compressed")]
+
+GLOSSARY: List[Tuple[str, str]] = [
+    ("Accuracy", "Out of all receipts, how many the model got right."),
+    ("Precision", "When the model says \"Forged\", how often the receipt really is forged."),
+    ("Recall", "Out of all forged receipts, how many the model caught."),
+    ("Specificity", "Out of all authentic receipts, how many the model correctly passed."),
+    ("F1-Score", "One number that balances Precision and Recall. Higher is better."),
+    ("Edited / Generated", "Edited = a real receipt with a small change, like the amount. "
+                           "Generated = a fake receipt made from scratch with a tool or AI."),
+    ("Standard / Compressed", "Standard = the original receipt image. Compressed = the same image after "
+                              "being sent through Messenger, which lowers its quality."),
+    ("Overall score", "50% accuracy + 25% speed + 25% memory use, out of 100. Higher is better."),
+]
+
+
 def _build_styles() -> Dict[str, ParagraphStyle]:
-    base = getSampleStyleSheet()
+    base = getSampleStyleSheet()["Normal"]
+
+    def ps(name, **kw):
+        kw.setdefault("fontName", "Helvetica")
+        kw.setdefault("textColor", TEXT)
+        return ParagraphStyle(name, parent=base, **kw)
+
     return {
-        "title": ParagraphStyle(
-            "FGTitle",
-            parent=base["Title"],
-            fontName="Helvetica-Bold",
-            fontSize=19,
-            leading=23,
-            textColor=colors.white,
-            alignment=0,
-            spaceAfter=3,
-        ),
-        "subtitle": ParagraphStyle(
-            "FGSubtitle",
-            parent=base["Normal"],
-            fontName="Helvetica",
-            fontSize=9.5,
-            leading=13,
-            textColor=colors.HexColor("#DCE6F5"),
-            spaceAfter=0,
-        ),
-        "h1": ParagraphStyle(
-            "FGH1",
-            parent=base["Heading1"],
-            fontName="Helvetica-Bold",
-            fontSize=12.5,
-            leading=16,
-            textColor=NAVY,
-            spaceBefore=12,
-            spaceAfter=4,
-        ),
-        "h2": ParagraphStyle(
-            "FGH2",
-            parent=base["Heading2"],
-            fontName="Helvetica-Bold",
-            fontSize=9.8,
-            leading=13,
-            textColor=SLATE,
-            spaceBefore=8,
-            spaceAfter=3,
-        ),
-        "body": ParagraphStyle(
-            "FGBody",
-            parent=base["Normal"],
-            fontName="Helvetica",
-            fontSize=8.7,
-            leading=12.2,
-            textColor=SLATE,
-            spaceAfter=4,
-        ),
-        "small": ParagraphStyle(
-            "FGSmall",
-            parent=base["Normal"],
-            fontName="Helvetica",
-            fontSize=7.6,
-            leading=10.4,
-            textColor=MUTED,
-            spaceAfter=2,
-        ),
-        "kpi_val": ParagraphStyle(
-            "FGKpiVal",
-            parent=base["Normal"],
-            fontName="Helvetica-Bold",
-            fontSize=13,
-            leading=16,
-            textColor=NAVY,
-            alignment=1,
-        ),
-        "kpi_lbl": ParagraphStyle(
-            "FGKpiLbl",
-            parent=base["Normal"],
-            fontName="Helvetica",
-            fontSize=7.2,
-            leading=9,
-            textColor=MUTED,
-            alignment=1,
-        ),
-        "badge_ok": ParagraphStyle(
-            "FGBadgeOk",
-            parent=base["Normal"],
-            fontName="Helvetica-Bold",
-            fontSize=8.2,
-            leading=11,
-            textColor=EMERALD,
-        ),
-        "badge_bad": ParagraphStyle(
-            "FGBadgeBad",
-            parent=base["Normal"],
-            fontName="Helvetica-Bold",
-            fontSize=8.2,
-            leading=11,
-            textColor=CRIMSON,
-        ),
+        "title": ps("FGTitle", fontName="Helvetica-Bold", fontSize=20, leading=24, textColor=INK, spaceAfter=4),
+        "meta": ps("FGMeta", fontSize=8.3, leading=11.5, textColor=MUTED),
+        "kicker": ps("FGKicker", fontName="Helvetica-Bold", fontSize=7.8, leading=10, textColor=ACCENT, spaceBefore=14),
+        "h1": ps("FGH1", fontName="Helvetica-Bold", fontSize=13.5, leading=17, textColor=INK, spaceAfter=3),
+        "h2": ps("FGH2", fontName="Helvetica-Bold", fontSize=10.5, leading=14, textColor=INK, spaceBefore=12, spaceAfter=4),
+        "lead": ps("FGLead", fontSize=9.4, leading=13.4, spaceAfter=7),
+        "body": ps("FGBody", fontSize=9.2, leading=13.2, spaceAfter=4),
+        "bullet": ps("FGBullet", fontSize=9.6, leading=14, leftIndent=12, bulletIndent=2, spaceAfter=2),
+        "small": ps("FGSmall", fontSize=7.8, leading=11, textColor=MUTED),
+        "big": ps("FGBig", fontName="Helvetica-Bold", fontSize=15, leading=19, textColor=EMERALD),
+        "cell": ps("FGCell", fontSize=8.6, leading=11),
+        "cell_c": ps("FGCellC", fontSize=8.6, leading=11, alignment=1),
+        "cell_b": ps("FGCellB", fontName="Helvetica-Bold", fontSize=8.6, leading=11, textColor=INK),
+        # Kept for the batch report
+        "kpi_val": ps("FGKpiVal", fontName="Helvetica-Bold", fontSize=15, leading=18, textColor=INK, alignment=1),
+        "kpi_lbl": ps("FGKpiLbl", fontSize=7.8, leading=10, textColor=MUTED, alignment=1),
     }
 
 
-def _std_table_style(header_bg=NAVY) -> TableStyle:
+def _std_table_style(header_bg=None) -> TableStyle:
+    """Plain table: light header, thin row lines, no grid."""
     return TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), header_bg),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+        ("BACKGROUND", (0, 0), (-1, 0), header_bg or HEAD_BG),
+        ("TEXTCOLOR", (0, 0), (-1, 0), INK),
         ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, 0), 7.8),
+        ("FONTSIZE", (0, 0), (-1, 0), 8.0),
         ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-        ("FONTSIZE", (0, 1), (-1, -1), 7.7),
-        ("TEXTCOLOR", (0, 1), (-1, -1), SLATE),
+        ("FONTSIZE", (0, 1), (-1, -1), 8.6),
+        ("TEXTCOLOR", (0, 1), (-1, -1), TEXT),
         ("ALIGN", (1, 0), (-1, -1), "CENTER"),
         ("ALIGN", (0, 0), (0, -1), "LEFT"),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, BG_ALT]),
-        ("GRID", (0, 0), (-1, -1), 0.45, BORDER),
-        ("TOPPADDING", (0, 0), (-1, -1), 3.3),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 3.3),
-        ("LEFTPADDING", (0, 0), (-1, -1), 5),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+        ("LINEBELOW", (0, 0), (-1, 0), 0.8, BORDER),
+        ("LINEBELOW", (0, 1), (-1, -1), 0.4, RULE),
+        ("TOPPADDING", (0, 0), (-1, -1), 5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+        ("LEFTPADDING", (0, 0), (-1, -1), 6),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 6),
     ])
 
 
 def _page_chrome(canvas, doc, title_text: str):
     canvas.saveState()
-    page_w, page_h = A4
-    # Thin navy accent bar at top of continuation pages
-    if doc.page > 1:
-        canvas.setFillColor(NAVY)
-        canvas.rect(0, page_h - 6 * mm, page_w, 6 * mm, stroke=0, fill=1)
-        canvas.setFont("Helvetica", 7.2)
-        canvas.setFillColor(MUTED)
-        canvas.drawString(16 * mm, page_h - 11.5 * mm, _ascii_clean(title_text))
-        canvas.drawRightString(page_w - 16 * mm, page_h - 11.5 * mm, "ForgeGuard Empirical Report")
-    # Footer
-    canvas.setStrokeColor(BORDER)
+    page_w, _ = A4
+    canvas.setStrokeColor(RULE)
     canvas.setLineWidth(0.5)
-    canvas.line(16 * mm, 13 * mm, page_w - 16 * mm, 13 * mm)
-    canvas.setFont("Helvetica", 7.2)
+    canvas.line(18 * mm, 13 * mm, page_w - 18 * mm, 13 * mm)
+    canvas.setFont("Helvetica", 7.4)
     canvas.setFillColor(MUTED)
-    canvas.drawString(
-        16 * mm,
-        8.5 * mm,
-        "ForgeGuard | Receipt or Deceit (NDMC CITE - BSCS Thesis) | Image-only screening support.",
-    )
-    canvas.drawRightString(page_w - 16 * mm, 8.5 * mm, f"Page {doc.page}")
+    canvas.drawString(18 * mm, 8.5 * mm, _ascii_clean(f"ForgeGuard - {title_text}"))
+    canvas.drawRightString(page_w - 18 * mm, 8.5 * mm, f"Page {doc.page}")
     canvas.restoreState()
 
 
-def _grouped_bar_drawing(
-    categories: List[str],
-    series_data: List[List[float]],
-    series_labels: List[str],
-    series_colors: List[colors.Color],
-    value_max: float = 100.0,
-    value_step: Optional[float] = None,
-    width: float = 490,
-    height: float = 148,
-    unit_suffix: str = "%",
-) -> Drawing:
-    drawing = Drawing(width, height)
-    drawing.hAlign = "CENTER"
-    drawing.add(Rect(0, 0, width, height, fillColor=colors.white, strokeColor=BORDER, strokeWidth=0.5))
-
-    chart = VerticalBarChart()
-    chart.x = 44
-    chart.y = 24
-    chart.width = width - 64
-    chart.height = height - 56
-    chart.data = series_data
-    chart.categoryAxis.categoryNames = [_ascii_clean(c) for c in categories]
-    chart.categoryAxis.labels.fontName = "Helvetica"
-    chart.categoryAxis.labels.fontSize = 7.8
-    chart.categoryAxis.labels.fillColor = SLATE
-    chart.valueAxis.valueMin = 0
-    chart.valueAxis.valueMax = value_max
-    if value_step is not None and value_step > 0:
-        chart.valueAxis.valueStep = value_step
-    else:
-        chart.valueAxis.valueStep = round(value_max / 4.0, 2) if value_max > 0 else 25
-    chart.valueAxis.labels.fontName = "Helvetica"
-    chart.valueAxis.labels.fontSize = 7.2
-    chart.valueAxis.labels.fillColor = MUTED
-    escaped_unit = unit_suffix.replace("%", "%%")
-    chart.valueAxis.labelTextFormat = f"%g{escaped_unit}"
-    chart.valueAxis.visibleGrid = True
-    chart.valueAxis.gridStrokeColor = colors.HexColor("#E2E8F0")
-    chart.valueAxis.gridStrokeWidth = 0.4
-    chart.groupSpacing = 14
-    chart.barSpacing = 3
-    chart.barLabels.fontName = "Helvetica-Bold"
-    chart.barLabels.fontSize = 6.3
-    chart.barLabels.fillColor = SLATE
-    chart.barLabels.dy = 2.5
-    chart.barLabelFormat = "%.1f"
-
-    for i, col in enumerate(series_colors):
-        chart.bars[i].fillColor = col
-        chart.bars[i].strokeColor = None
-
-    drawing.add(chart)
-
-    # Legend at top with comfortable clearance above 100% bar labels
-    lx = 44
-    ly = height - 13
-    for label, col in zip(series_labels, series_colors):
-        drawing.add(Rect(lx, ly - 1, 8, 8, fillColor=col, strokeColor=None))
-        drawing.add(String(lx + 11, ly, _ascii_clean(label), fontName="Helvetica", fontSize=7.3, fillColor=SLATE))
-        lx += 11 + len(label) * 4.4 + 16
-
-    return drawing
-
-
-def _make_section_header(num_label: str, title: str, styles: Dict[str, ParagraphStyle]) -> Table:
-    tbl = Table(
-        [[
-            Paragraph(f"<font color='#FFFFFF'><b>{_ascii_clean(num_label)}</b></font>", ParagraphStyle(
-                "Badge", fontName="Helvetica-Bold", fontSize=8.0, textColor=colors.white, alignment=1,
-            )),
-            Paragraph(f"<b>{_ascii_clean(title)}</b>", ParagraphStyle(
-                "SecTitle", fontName="Helvetica-Bold", fontSize=11.0, textColor=NAVY,
-            )),
-        ]],
-        colWidths=[20 * mm, 158 * mm],
+def _doc(buf, title: str) -> SimpleDocTemplate:
+    return SimpleDocTemplate(
+        buf, pagesize=A4,
+        leftMargin=18 * mm, rightMargin=18 * mm, topMargin=16 * mm, bottomMargin=18 * mm,
+        title=title, author="ForgeGuard - NDMC CITE BSCS Thesis",
     )
-    tbl.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (0, 0), NAVY),
-        ("BACKGROUND", (1, 0), (1, 0), BG_TINT),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-        ("LEFTPADDING", (0, 0), (-1, -1), 6),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 6),
-        ("LINEBELOW", (0, 0), (-1, 0), 1.2, NAVY),
-    ]))
-    return tbl
 
 
-def _confusion_table(arch_label: str, cond_label: str, cm: Dict[str, int]) -> Table:
-    tn = int(cm.get("tn", 0))
-    fp = int(cm.get("fp", 0))
-    fn = int(cm.get("fn", 0))
-    tp = int(cm.get("tp", 0))
-    data = [
-        [f"{_ascii_clean(arch_label)} ({_ascii_clean(cond_label)})", "", ""],
-        ["Actual \\ Pred.", "Pred. Auth.", "Pred. Forged"],
-        ["Authentic", f"TN = {tn}", f"FP = {fp}"],
-        ["Forged", f"FN = {fn}", f"TP = {tp}"],
+def _report_header(story: List[Any], styles, title: str, meta_lines: List[str]) -> None:
+    story.append(Paragraph(_ascii_clean(title), styles["title"]))
+    for line in meta_lines:
+        story.append(Paragraph(_ascii_clean(line), styles["meta"]))
+    story.append(Spacer(1, 8))
+    story.append(HRFlowable(width="100%", thickness=0.8, color=RULE))
+    story.append(Spacer(1, 4))
+
+
+def _section_intro(sop_label: str, question: str, explain: str, styles) -> List[Any]:
+    return [
+        Paragraph(_ascii_clean(sop_label).upper(), styles["kicker"]),
+        Paragraph(_ascii_clean(question), styles["h1"]),
+        Paragraph(_ascii_clean(explain), styles["lead"]),
     ]
-    t = Table(data, colWidths=[20 * mm, 18.5 * mm, 18.5 * mm])
-    t.setStyle(TableStyle([
-        ("SPAN", (0, 0), (-1, 0)),
-        ("BACKGROUND", (0, 0), (-1, 0), NAVY),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, 0), 7.0),
-        ("ALIGN", (0, 0), (-1, 0), "CENTER"),
-        ("BACKGROUND", (0, 1), (-1, 1), BG_TINT),
-        ("TEXTCOLOR", (0, 1), (-1, 1), NAVY),
-        ("FONTNAME", (0, 1), (-1, 1), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 1), (-1, -1), 6.5),
-        ("FONTNAME", (0, 2), (0, -1), "Helvetica-Bold"),
-        ("TEXTCOLOR", (0, 2), (0, -1), SLATE),
-        ("BACKGROUND", (1, 2), (1, 2), EMERALD_BG),
-        ("TEXTCOLOR", (1, 2), (1, 2), EMERALD),
-        ("BACKGROUND", (2, 3), (2, 3), EMERALD_BG),
-        ("TEXTCOLOR", (2, 3), (2, 3), EMERALD),
-        ("BACKGROUND", (2, 2), (2, 2), CRIMSON_BG if fp > 0 else colors.white),
-        ("BACKGROUND", (1, 3), (1, 3), CRIMSON_BG if fn > 0 else colors.white),
-        ("ALIGN", (1, 1), (-1, -1), "CENTER"),
-        ("ALIGN", (0, 1), (0, -1), "CENTER"),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("GRID", (0, 0), (-1, -1), 0.4, BORDER),
-        ("TOPPADDING", (0, 0), (-1, -1), 3.0),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 3.0),
-        ("LEFTPADDING", (0, 0), (-1, -1), 2.5),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 2.5),
+
+
+def _takeaway(text: str, styles) -> Table:
+    box = Table([[Paragraph("<b>What this shows:</b> " + _ascii_clean(text), styles["body"])]], colWidths=[174 * mm])
+    box.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), SOFT_BG),
+        ("LINEBEFORE", (0, 0), (0, -1), 2.5, ACCENT),
+        ("TOPPADDING", (0, 0), (-1, -1), 7),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+        ("LEFTPADDING", (0, 0), (-1, -1), 10),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 10),
     ]))
-    return t
+    return box
+
+
+def _pct(v: float) -> str:
+    return f"{float(v) * 100.0:.1f}%"
+
+
+def _rows_by_condition(metrics, build_row) -> Tuple[List[List[Any]], List[int]]:
+    """Rows for Standard then Compressed; returns rows and the index where each block starts."""
+    rows, starts = [], []
+    for cond_label, suffix in CONDITIONS:
+        starts.append(len(rows) + 1)
+        for base_key, label in MODELS_ORDER:
+            entry = metrics.get(f"{base_key}{suffix}")
+            if entry:
+                rows.append(build_row(base_key, label, cond_label, suffix, entry))
+    return rows, starts
+
+
+def _block_style(style: TableStyle, starts: List[int]) -> TableStyle:
+    for start in starts[1:]:
+        style.add("LINEABOVE", (0, start), (-1, start), 0.9, BORDER)
+    return style
 
 
 def generate_sop_comparison_pdf(
@@ -475,386 +345,247 @@ def generate_sop_comparison_pdf(
     model_info: Optional[Dict[str, Any]] = None,
 ) -> bytes:
     """
-    Generate an A4 executive PDF comparing Basic CNN, MobileNetV2, and ResNet50
-    arranged strictly in order: SOP 1 -> SOP 2 -> SOP 3 -> SOP 4 -> SOP 5.
+    Plain-language A4 PDF comparing Basic CNN, MobileNetV2 and ResNet50,
+    in order SOP 1 -> SOP 2 -> SOP 3 -> SOP 4 -> SOP 5. Values are averages of the test runs.
     """
     buf = io.BytesIO()
     info = model_info or {}
     sop2 = compute_sop2_metrics(metrics)
     styles = _build_styles()
-    doc_title = "ForgeGuard Model Comparison Report (SOP 1 to SOP 5)"
-
-    doc = SimpleDocTemplate(
-        buf,
-        pagesize=A4,
-        leftMargin=16 * mm,
-        rightMargin=16 * mm,
-        topMargin=14 * mm,
-        bottomMargin=16 * mm,
-        title=doc_title,
-        author="ForgeGuard - NDMC CITE BSCS Thesis",
-    )
-
+    doc_title = "Model Comparison Report"
+    doc = _doc(buf, f"ForgeGuard {doc_title}")
     story: List[Any] = []
-    timestamp = _ascii_clean(info.get("generated_at") or datetime.now().strftime("%Y-%m-%d %H:%M"))
-    test_size = int(info.get("test_size") or metrics.get("Basic_CNN", {}).get("test_size", 225))
-    n_seeds = int(info.get("n_seeds") or len(metrics.get("Basic_CNN", {}).get("seed_runs", [])) or 5)
 
-    # Executive Cover Banner
-    banner = Table(
-        [[
-            Paragraph(
-                "ForgeGuard Empirical Benchmark Report<br/>"
-                "<font size='10' color='#DCE6F5'>Cross-Architecture CNN Comparison (SOP 1 -> SOP 2 -> SOP 3 -> SOP 4 -> SOP 5)</font>",
-                styles["title"],
-            )
-        ]],
-        colWidths=[178 * mm],
-    )
-    banner.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), NAVY),
-        ("TOPPADDING", (0, 0), (-1, -1), 10),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
-        ("LEFTPADDING", (0, 0), (-1, -1), 14),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 14),
-        ("LINEBELOW", (0, 0), (-1, -1), 3, COBALT),
-    ]))
-    story.append(banner)
-    story.append(Spacer(1, 5))
+    timestamp = _ascii_clean(info.get("generated_at") or datetime.now().strftime("%B %d, %Y"))
+    first = metrics.get("Basic_CNN", {})
+    test_size = int(info.get("test_size") or first.get("test_size", 225))
+    n_auth = int(first.get("authentic_test_count", 112))
+    n_forged = int(first.get("forged_test_count", test_size - n_auth))
+    n_seeds = int(info.get("n_seeds") or len(first.get("seed_runs", [])) or 5)
 
-    meta_text = _ascii_clean(
-        f"Thesis: Receipt or Deceit: A Cross-Architecture Analysis of Convolutional Neural Network Models in Detecting Forged Digital Transaction Receipts | "
-        f"Pipeline: ELA (JPEG Q=90, 15.0x) + 224x224 bilinear / 255.0 | "
-        f"Evaluation: {n_seeds}-seed stratified test partition (N={test_size}: 112 Authentic, 56 Edited, 57 Generated) | "
-        f"Generated: {timestamp}"
-    )
-    story.append(Paragraph(meta_text, styles["small"]))
-    story.append(Spacer(1, 4))
+    std_models = [(k, lbl, metrics[k]) for k, lbl in MODELS_ORDER if k in metrics]
+    by_score = sorted(std_models, key=lambda t: t[2].get("composite_score_pct", 0.0), reverse=True)
+    best_key, best_label, best = by_score[0]
+    winner_name = _ascii_clean(info.get("recommended_model") or best_label)
+    win_key = next((k for k, lbl in MODELS_ORDER if lbl == winner_name), best_key)
+    w = metrics.get(win_key, best)
+    wc = metrics.get(f"{win_key}_Compressed", {})
+    fastest = min(std_models, key=lambda t: t[2].get("latency_ms", 1e9))
+    lightest = min(std_models, key=lambda t: t[2].get("peak_memory_mb", 1e9))
+    most_acc = max(std_models, key=lambda t: t[2].get("accuracy", 0.0))
+    collapsed = [lbl for k, lbl, e in std_models if int(e.get("confusion", {}).get("tp", 1)) == 0]
 
-    # Top KPI Summary Strip
-    bc_std = metrics.get("Basic_CNN", {})
-    bc_cmp = metrics.get("Basic_CNN_Compressed", {})
-    winner_name = _ascii_clean(info.get("recommended_model") or bc_std.get("architecture", "Basic CNN"))
-    kpi_tbl = Table(
-        [[
-            Paragraph(f"<b>{winner_name}</b>", styles["kpi_val"]),
-            Paragraph(f"<b>{bc_std.get('composite_score_pct', 0.0):.2f}%</b>", styles["kpi_val"]),
-            Paragraph(f"<b>{bc_std.get('accuracy', 0.0) * 100:.2f}%</b>", styles["kpi_val"]),
-            Paragraph(f"<b>{bc_cmp.get('accuracy', 0.0) * 100:.2f}%</b>", styles["kpi_val"]),
-        ], [
-            Paragraph("RECOMMENDED MODEL (SOP 5)", styles["kpi_lbl"]),
-            Paragraph("COMPOSITE SCORE", styles["kpi_lbl"]),
-            Paragraph("STANDARD ACCURACY", styles["kpi_lbl"]),
-            Paragraph("COMPRESSED ACCURACY", styles["kpi_lbl"]),
-        ]],
-        colWidths=[44.5 * mm] * 4,
-    )
-    kpi_tbl.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), BG_LIGHT),
-        ("BOX", (0, 0), (-1, -1), 0.7, BORDER),
-        ("INNERGRID", (0, 0), (-1, -1), 0.5, BORDER),
-        ("LINEABOVE", (0, 0), (-1, 0), 2.0, COBALT),
-        ("TOPPADDING", (0, 0), (-1, 0), 7),
-        ("BOTTOMPADDING", (0, 0), (-1, 0), 1),
-        ("TOPPADDING", (0, 1), (-1, 1), 1),
+    # ----------------------------------------------------------------- Page 1: summary
+    _report_header(story, styles, f"ForgeGuard {doc_title}", [
+        "Receipt or Deceit: A Cross-Architecture Analysis of Convolutional Neural Network Models "
+        "in Detecting Forged Digital Transaction Receipts",
+        f"BSCS Thesis - Notre Dame of Midsayap College (CITE) - {timestamp}",
+    ])
+
+    bullets = [f"It was right on <b>{_pct(w.get('accuracy', 0))}</b> of the test receipts"
+               + (f" ({_pct(wc.get('accuracy', 0))} after Messenger compression)." if wc else ".")]
+    if float(w.get("authentic_specificity", 0)) >= 0.9995 and (not wc or float(wc.get("authentic_specificity", 0)) >= 0.9995):
+        bullets.append("It never marked an authentic receipt as forged.")
+    speed = []
+    if fastest[0] == win_key:
+        speed.append(f"the fastest ({w.get('latency_ms', 0):.0f} ms per receipt)")
+    if lightest[0] == win_key:
+        speed.append(f"used the least memory ({w.get('peak_memory_mb', 0):,.0f} MB)")
+    if speed:
+        bullets.append("It was " + " and ".join(speed) + ".")
+    bullets.append(f"It had the highest overall score: <b>{w.get('composite_score_pct', 0):.1f} out of 100</b>.")
+    for name in collapsed:
+        bullets.append(f"{name} did not learn to spot forgeries: it labeled every receipt as Authentic.")
+
+    summary_cells = [[Paragraph("RECOMMENDED MODEL", styles["small"])],
+                     [Paragraph(winner_name, styles["big"])]]
+    summary_cells += [[Paragraph(_ascii_clean(b), styles["bullet"], bulletText="-")] for b in bullets]
+    summary = Table(summary_cells, colWidths=[174 * mm])
+    summary.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), EMERALD_BG),
+        ("LINEBEFORE", (0, 0), (0, -1), 3, EMERALD),
+        ("LEFTPADDING", (0, 0), (-1, -1), 12),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 12),
+        ("TOPPADDING", (0, 0), (-1, -1), 1),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 1),
+        ("TOPPADDING", (0, 0), (-1, 0), 10),
         ("BOTTOMPADDING", (0, 1), (-1, 1), 6),
+        ("BOTTOMPADDING", (0, -1), (-1, -1), 10),
     ]))
-    story.append(kpi_tbl)
-    story.append(Spacer(1, 8))
-
-    # =========================================================================
-    # SOP 1: Overall Detection Performance (Precision, Recall, F1, Accuracy)
-    # =========================================================================
-    story.append(_make_section_header("SOP 1", "Overall Detection Performance & Confusion Matrices", styles))
-    story.append(Spacer(1, 4))
-    story.append(Paragraph(
-        _ascii_clean(
-            f"Evaluates Precision, Recall, F1-Score, and Accuracy across {n_seeds} independent stratified test seeds "
-            f"(N={test_size} receipts per seed) for Standard (original high-resolution) and Messenger-Compressed conditions. "
-            "Values are reported as mean +/- SD (population standard deviation, ddof=0)."
-        ),
-        styles["body"],
-    ))
-
-    sop1_rows = [["Architecture", "Condition", "Accuracy", "Precision", "Recall", "F1-Score", "Specificity"]]
-    for cond_label, suffix in [("Standard", ""), ("Compressed", "_Compressed")]:
-        for base_key, label in MODELS_ORDER:
-            entry = metrics.get(f"{base_key}{suffix}")
-            if not entry:
-                continue
-            sop1_rows.append([
-                label,
-                cond_label,
-                _fmt_pct(entry["accuracy"], entry.get("accuracy_std")),
-                _fmt_pct(entry["precision"], entry.get("precision_std")),
-                _fmt_pct(entry["recall"], entry.get("recall_std")),
-                _fmt_pct(entry["f1_score"], entry.get("f1_std")),
-                _fmt_pct(entry["authentic_specificity"], entry.get("authentic_specificity_std")),
-            ])
-    t_sop1 = Table(sop1_rows, colWidths=[26 * mm, 21 * mm, 29 * mm, 25 * mm, 25 * mm, 26 * mm, 26 * mm])
-    t_sop1.setStyle(_std_table_style())
-    story.append(t_sop1)
     story.append(Spacer(1, 6))
+    story.append(summary)
 
-    story.append(Paragraph("Mean Rounded Confusion Matrices (Authentic vs. Forged)", styles["h2"]))
-    cm_grid = []
-    for cond_label, suffix in [("Standard", ""), ("Compressed", "_Compressed")]:
-        row_cards = []
-        for base_key, label in MODELS_ORDER:
-            entry = metrics.get(f"{base_key}{suffix}", {})
-            row_cards.append(_confusion_table(label, cond_label, entry.get("confusion", {})))
-        cm_grid.append(row_cards)
-    cm_outer = Table(cm_grid, colWidths=[59.3 * mm, 59.3 * mm, 59.3 * mm])
-    cm_outer.setStyle(TableStyle([
+    story.append(Paragraph("How we tested", styles["h2"]))
+    story.append(Paragraph(_ascii_clean(
+        f"Each model checked the same {test_size} receipts ({n_auth} authentic and {n_forged} forged) in "
+        f"{n_seeds} separate test runs. Every number in this report is the average of those {n_seeds} runs. "
+        "We tested each receipt twice: as the original image, and again after sending it through Messenger."
+    ), styles["body"]))
+
+    story.append(Paragraph("What the words mean", styles["h2"]))
+    gloss = Table(
+        [[Paragraph(f"<b>{_ascii_clean(t)}</b>", styles["cell"]), Paragraph(_ascii_clean(d), styles["cell"])]
+         for t, d in GLOSSARY],
+        colWidths=[40 * mm, 134 * mm],
+    )
+    gloss.setStyle(TableStyle([
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("LEFTPADDING", (0, 0), (-1, -1), 1.5),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 1.5),
-        ("TOPPADDING", (0, 0), (-1, -1), 2.5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5),
+        ("LINEBELOW", (0, 0), (-1, -2), 0.4, RULE),
+        ("TOPPADDING", (0, 0), (-1, -1), 5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 6),
     ]))
-    story.append(cm_outer)
-    story.append(Spacer(1, 4))
+    story.append(gloss)
+    story.append(Spacer(1, 16))
     story.append(Paragraph(
-        "Note: ResNet50 collapsed to predicting all inputs as Authentic (TP=0, FN=113) under both conditions, yielding 49.78% accuracy and 0.00% Precision/Recall/F1.",
+        "Note: ForgeGuard only checks the image of a downloadable GCash receipt. It does not connect to GCash and "
+        "cannot confirm that a payment really happened. Use the result as a guide and always check your GCash "
+        "transaction history.",
         styles["small"],
     ))
-
-    # =========================================================================
-    # SOP 2: Forgery Subtype Analysis (Edited vs. Generated)
-    # =========================================================================
     story.append(PageBreak())
-    story.append(_make_section_header("SOP 2", "Forgery Subtype Accuracy & Recall (Edited vs. Generated)", styles))
-    story.append(Spacer(1, 4))
-    story.append(Paragraph(
-        _ascii_clean(
-            "Section 2.8 subtype accuracy isolates each forgery subtype against the Authentic pool (112 Authentic per seed): "
-            "Accuracy_edited = (edited_tp + tn) / (edited_tp + tn + fp + edited_fn); "
-            "Accuracy_generated = (gen_tp + tn) / (gen_tp + tn + fp + gen_fn). "
-            "Forged-class subtype recalls measure detection rates within Digitally Edited (n=56) and Programmatically Generated (n=57) subsets."
-        ),
-        styles["body"],
-    ))
 
-    sop2_rows = [[
-        "Architecture", "Condition",
-        "Edited Acc.\n(Mean +/- SD)", "Generated Acc.\n(Mean +/- SD)",
-        "Edited Recall\n(Mean +/- SD)", "Generated Recall\n(Mean +/- SD)",
-    ]]
-    for cond_label, suffix in [("Standard", ""), ("Compressed", "_Compressed")]:
+    # ----------------------------------------------------------------- SOP 1
+    head = ["Model", "Images", "Accuracy", "Precision", "Recall", "F1-Score", "Specificity"]
+    rows, starts = _rows_by_condition(metrics, lambda k, lbl, cond, suf, e: [
+        lbl, cond, _pct(e["accuracy"]), _pct(e["precision"]), _pct(e["recall"]),
+        _pct(e["f1_score"]), _pct(e["authentic_specificity"]),
+    ])
+    t1 = Table([head] + rows, colWidths=[28 * mm, 25 * mm, 24 * mm, 24 * mm, 24 * mm, 24 * mm, 25 * mm])
+    t1.setStyle(_block_style(_std_table_style(), starts))
+
+    head_cm = ["Model", "Images", "Authentic passed", "Forged caught", "Authentic wrongly flagged", "Forged missed"]
+    rows_cm, starts_cm = _rows_by_condition(metrics, lambda k, lbl, cond, suf, e: [
+        lbl, cond,
+        f"{int(e.get('confusion', {}).get('tn', 0))} of {n_auth}",
+        f"{int(e.get('confusion', {}).get('tp', 0))} of {n_forged}",
+        str(int(e.get("confusion", {}).get("fp", 0))),
+        str(int(e.get("confusion", {}).get("fn", 0))),
+    ])
+    t_cm = Table([head_cm] + rows_cm, colWidths=[28 * mm, 25 * mm, 29 * mm, 27 * mm, 36 * mm, 29 * mm])
+    st_cm = _block_style(_std_table_style(), starts_cm)
+    for i, r in enumerate(rows_cm, start=1):
+        for col in (4, 5):
+            if r[col] != "0":
+                st_cm.add("TEXTCOLOR", (col, i), (col, i), CRIMSON)
+    t_cm.setStyle(st_cm)
+
+    take1 = f"{most_acc[1]} was the most accurate model ({_pct(most_acc[2]['accuracy'])} on original receipts)."
+    if collapsed:
+        take1 += (f" {', '.join(collapsed)} called every receipt Authentic, so it caught no forged receipts "
+                  "and its Precision, Recall and F1-Score are 0%.")
+    story.append(KeepTogether(_section_intro(
+        "SOP 1 - Overall detection performance", "How accurate is each model?",
+        "How often each model gave the right answer, on the original receipts and on the Messenger-compressed copies.",
+        styles) + [t1, Spacer(1, 10)]))
+    story.append(KeepTogether([
+        Paragraph("Right and wrong answers (per test run)", styles["h2"]),
+        t_cm, Spacer(1, 8), _takeaway(take1, styles),
+    ]))
+
+    # ----------------------------------------------------------------- SOP 2
+    head2 = ["Model", "Images", "Edited caught", "Generated caught", "Edited accuracy", "Generated accuracy"]
+    rows2, starts2 = [], []
+    for cond_label, suffix in CONDITIONS:
+        starts2.append(len(rows2) + 1)
         for base_key, label in MODELS_ORDER:
             s2 = sop2.get(f"{base_key}{suffix}")
-            if not s2:
-                continue
-            sop2_rows.append([
-                label,
-                cond_label,
-                _fmt_pct(s2["edited_accuracy_mean"], s2["edited_accuracy_std"]),
-                _fmt_pct(s2["generated_accuracy_mean"], s2["generated_accuracy_std"]),
-                _fmt_pct(s2["edited_recall_mean"], s2["edited_recall_std"]),
-                _fmt_pct(s2["generated_recall_mean"], s2["generated_recall_std"]),
-            ])
-    t_sop2 = Table(sop2_rows, colWidths=[26 * mm, 21 * mm, 33 * mm, 33 * mm, 33 * mm, 32 * mm])
-    t_sop2.setStyle(_std_table_style())
-    story.append(t_sop2)
-    story.append(Spacer(1, 6))
+            if s2:
+                rows2.append([label, cond_label, _pct(s2["edited_recall_mean"]), _pct(s2["generated_recall_mean"]),
+                              _pct(s2["edited_accuracy_mean"]), _pct(s2["generated_accuracy_mean"])])
+    t2 = Table([head2] + rows2, colWidths=[28 * mm, 25 * mm, 28 * mm, 31 * mm, 30 * mm, 32 * mm])
+    t2.setStyle(_block_style(_std_table_style(), starts2))
+    ws2 = sop2.get(win_key, {})
+    take2 = (f"{winner_name} caught {_pct(ws2.get('edited_recall_mean', 0))} of edited receipts and "
+             f"{_pct(ws2.get('generated_recall_mean', 0))} of generated ones.")
+    if ws2.get("edited_recall_mean", 0) < ws2.get("generated_recall_mean", 0):
+        take2 += " Edited receipts are harder to catch because only a small part of the image is changed."
+    story.append(KeepTogether(_section_intro(
+        "SOP 2 - Forgery types", "Edited vs. generated receipts",
+        "Can the models catch small edits to a real receipt (like a changed amount) as well as receipts "
+        "that were generated from scratch?", styles) + [t2, Spacer(1, 8), _takeaway(take2, styles)]))
 
-    # Visual Chart for SOP 2 (Standard Subtype Accuracies)
-    cats_s2 = [lbl for _, lbl in MODELS_ORDER]
-    ed_std_vals = [round(sop2.get(k, {}).get("edited_accuracy_mean", 0.0) * 100.0, 2) for k, _ in MODELS_ORDER]
-    gn_std_vals = [round(sop2.get(k, {}).get("generated_accuracy_mean", 0.0) * 100.0, 2) for k, _ in MODELS_ORDER]
-    ed_cmp_vals = [round(sop2.get(f"{k}_Compressed", {}).get("edited_accuracy_mean", 0.0) * 100.0, 2) for k, _ in MODELS_ORDER]
-    gn_cmp_vals = [round(sop2.get(f"{k}_Compressed", {}).get("generated_accuracy_mean", 0.0) * 100.0, 2) for k, _ in MODELS_ORDER]
-    story.append(_grouped_bar_drawing(
-        categories=cats_s2,
-        series_data=[ed_std_vals, gn_std_vals, ed_cmp_vals, gn_cmp_vals],
-        series_labels=["Edited Acc (Std)", "Generated Acc (Std)", "Edited Acc (Cmp)", "Generated Acc (Cmp)"],
-        series_colors=[COBALT, NAVY, EMERALD, AMBER],
-        value_max=100.0,
-        value_step=25.0,
-        width=174 * mm,
-        height=47 * mm,
-        unit_suffix="%",
-    ))
+    # ----------------------------------------------------------------- SOP 3
+    head3 = ["Model", "Images", "Time per receipt", "Memory used"]
+    rows3, starts3 = _rows_by_condition(metrics, lambda k, lbl, cond, suf, e: [
+        lbl, cond, f"{e['latency_ms']:.0f} ms", f"{e['peak_memory_mb']:,.0f} MB",
+    ])
+    t3 = Table([head3] + rows3, colWidths=[40 * mm, 34 * mm, 50 * mm, 50 * mm])
+    t3.setStyle(_block_style(_std_table_style(), starts3))
+    take3 = f"{fastest[1]} was the fastest and {lightest[1]} used the least memory."
+    if fastest[0] == lightest[0]:
+        take3 = f"{fastest[1]} was both the fastest and used the least memory."
+    story.append(KeepTogether(_section_intro(
+        "SOP 3 - Speed and memory", "How fast and light is each model?",
+        "How long each model takes to check one receipt (including preparing the image), and how much "
+        "computer memory it needs. Lower is better. Tested on a regular computer without a graphics card.",
+        styles) + [t3, Spacer(1, 8), _takeaway(take3, styles)]))
 
-    # =========================================================================
-    # SOP 3: Computational Efficiency (Latency & Peak Memory)
-    # =========================================================================
-    story.append(Spacer(1, 10))
-    story.append(_make_section_header("SOP 3", "Computational Efficiency (Latency & Peak Memory Load)", styles))
-    story.append(Spacer(1, 4))
-    story.append(Paragraph(
-        _ascii_clean(
-            "Measures end-to-end processing time per receipt (file read, ELA 90Q/15x preprocessing, resize, and inference) "
-            "and peak resident memory (MB) across fixed merchant-grade CPU hardware over 5 seeds."
-        ),
-        styles["body"],
-    ))
-
-    sop3_rows = [["Architecture", "Params", "Condition", "Latency Mean +/- SD (ms)", "Peak Memory Mean +/- SD (MB)"]]
-    for cond_label, suffix in [("Standard", ""), ("Compressed", "_Compressed")]:
-        for base_key, label in MODELS_ORDER:
-            entry = metrics.get(f"{base_key}{suffix}")
-            if not entry:
-                continue
-            sop3_rows.append([
-                label,
-                _ascii_clean(entry.get("params", "-")),
-                cond_label,
-                _fmt_num(entry["latency_ms"], entry.get("latency_ms_std"), "ms"),
-                _fmt_num(entry["peak_memory_mb"], entry.get("peak_memory_mb_std"), "MB"),
-            ])
-    t_sop3 = Table(sop3_rows, colWidths=[30 * mm, 20 * mm, 24 * mm, 50 * mm, 54 * mm])
-    t_sop3.setStyle(_std_table_style())
-    story.append(t_sop3)
-    story.append(Spacer(1, 6))
-
-    lat_std = [round(metrics.get(k, {}).get("latency_ms", 0.0), 2) for k, _ in MODELS_ORDER]
-    lat_cmp = [round(metrics.get(f"{k}_Compressed", {}).get("latency_ms", 0.0), 2) for k, _ in MODELS_ORDER]
-    lat_peak = max(lat_std + lat_cmp + [10.0])
-    # Round axis max cleanly up to a multiple of 25 (e.g. 79.11 -> 100)
-    lat_max = float(int((lat_peak + 24.999) // 25) * 25)
-    lat_step = 25.0 if lat_max <= 125.0 else round(lat_max / 4.0, 0)
-    story.append(_grouped_bar_drawing(
-        categories=[lbl for _, lbl in MODELS_ORDER],
-        series_data=[lat_std, lat_cmp],
-        series_labels=["Standard Latency (ms)", "Compressed Latency (ms)"],
-        series_colors=[NAVY, COBALT],
-        value_max=lat_max,
-        value_step=lat_step,
-        width=174 * mm,
-        height=42 * mm,
-        unit_suffix=" ms",
-    ))
-
-    # =========================================================================
-    # SOP 4: Compression Robustness (Standard vs. Messenger-Compressed)
-    # =========================================================================
-    story.append(PageBreak())
-    story.append(_make_section_header("SOP 4", "Compression Robustness (Original vs. Messenger-Compressed)", styles))
-    story.append(Spacer(1, 4))
-    story.append(Paragraph(
-        _ascii_clean(
-            "3x2 factorial robustness analysis comparing Original High-Resolution (Standard) receipts against "
-            "Messenger-Compressed JPEG equivalents. Compression Delta = Compressed - Standard (percentage points)."
-        ),
-        styles["body"],
-    ))
-
-    sop4_rows = [[
-        "Architecture", "Standard Acc.", "Compressed Acc.",
-        "Accuracy Delta", "Edited Recall Delta", "Latency Delta",
-    ]]
+    # ----------------------------------------------------------------- SOP 4
+    head4 = ["Model", "Original accuracy", "After compression", "Change"]
+    rows4, drops = [], []
     for base_key, label in MODELS_ORDER:
-        s_e = metrics.get(base_key, {})
-        c_e = metrics.get(f"{base_key}_Compressed", {})
+        s_e, c_e = metrics.get(base_key), metrics.get(f"{base_key}_Compressed")
         if not s_e or not c_e:
             continue
-        acc_d = (c_e["accuracy"] - s_e["accuracy"]) * 100.0
-        ed_d = (c_e["edited_recall"] - s_e["edited_recall"]) * 100.0
-        lat_d = c_e["latency_ms"] - s_e["latency_ms"]
-        sop4_rows.append([
-            label,
-            _fmt_pct(s_e["accuracy"], s_e.get("accuracy_std")),
-            _fmt_pct(c_e["accuracy"], c_e.get("accuracy_std")),
-            f"{acc_d:+.2f} pp",
-            f"{ed_d:+.2f} pp",
-            f"{lat_d:+.2f} ms",
-        ])
-    t_sop4 = Table(sop4_rows, colWidths=[28 * mm, 33 * mm, 33 * mm, 27 * mm, 31 * mm, 26 * mm])
-    t_sop4.setStyle(_std_table_style())
-    story.append(t_sop4)
-    story.append(Spacer(1, 6))
+        diff = (c_e["accuracy"] - s_e["accuracy"]) * 100.0
+        if diff < -0.05:
+            drops.append(label)
+        change = "No change" if abs(diff) < 0.05 else f"{'Up' if diff > 0 else 'Down'} {abs(diff):.1f} points"
+        rows4.append([label, _pct(s_e["accuracy"]), _pct(c_e["accuracy"]), change])
+    t4 = Table([head4] + rows4, colWidths=[40 * mm, 45 * mm, 45 * mm, 44 * mm])
+    t4.setStyle(_std_table_style())
+    take4 = ("Sending receipts through Messenger did not make any model less accurate."
+             if not drops else f"Compression lowered accuracy for {', '.join(drops)}.")
+    story.append(KeepTogether(_section_intro(
+        "SOP 4 - Compression", "Does Messenger compression change the results?",
+        "The same receipts, checked as the original image and again after being sent through Messenger.",
+        styles) + [t4, Spacer(1, 8), _takeaway(take4, styles)]))
 
-    acc_std_vals = [round(metrics.get(k, {}).get("accuracy", 0.0) * 100.0, 2) for k, _ in MODELS_ORDER]
-    acc_cmp_vals = [round(metrics.get(f"{k}_Compressed", {}).get("accuracy", 0.0) * 100.0, 2) for k, _ in MODELS_ORDER]
-    story.append(_grouped_bar_drawing(
-        categories=[lbl for _, lbl in MODELS_ORDER],
-        series_data=[acc_std_vals, acc_cmp_vals],
-        series_labels=["Standard Accuracy (%)", "Compressed Accuracy (%)"],
-        series_colors=[NAVY, EMERALD],
-        value_max=100.0,
-        value_step=25.0,
-        width=174 * mm,
-        height=42 * mm,
-        unit_suffix="%",
-    ))
+    # ----------------------------------------------------------------- SOP 5
+    head5 = ["Rank", "Model", "Images", "Accuracy part", "Speed part", "Memory part", "Overall score"]
+    rows5, starts5, firsts = [], [], []
+    for cond_label, suffix in CONDITIONS:
+        starts5.append(len(rows5) + 1)
+        entries = [(lbl, metrics[f"{k}{suffix}"]) for k, lbl in MODELS_ORDER if f"{k}{suffix}" in metrics]
+        entries.sort(key=lambda p: p[1].get("composite_score_pct", 0.0), reverse=True)
+        if entries:
+            firsts.append(entries[0][0])
+        for rank, (label, e) in enumerate(entries, start=1):
+            rows5.append([f"#{rank}", label, cond_label, f"{e.get('norm_accuracy', 0):.2f}",
+                          f"{e.get('norm_latency', 0):.2f}", f"{e.get('norm_memory', 0):.2f}",
+                          f"{e.get('composite_score_pct', 0):.1f}%"])
+    t5 = Table([head5] + rows5, colWidths=[14 * mm, 28 * mm, 25 * mm, 27 * mm, 26 * mm, 27 * mm, 27 * mm])
+    st5 = _block_style(_std_table_style(), starts5)
+    st5.add("ALIGN", (0, 0), (0, -1), "CENTER")
+    st5.add("ALIGN", (1, 0), (1, -1), "LEFT")
+    st5.add("FONTNAME", (6, 1), (6, -1), "Helvetica-Bold")
+    t5.setStyle(st5)
 
-    # =========================================================================
-    # SOP 5: Composite Deployment Ranking & Final Recommendation
-    # =========================================================================
-    story.append(Spacer(1, 5))
-    story.append(_make_section_header("SOP 5", "Weighted Min-Max Composite Score & Model Recommendation", styles))
-    story.append(Spacer(1, 4))
-    story.append(Paragraph(
-        _ascii_clean(
-            "Section 2.10 composite deployment ranking formula: "
-            "Composite = 0.50 * Norm(Accuracy) + 0.25 * Norm(Latency Efficiency) + 0.25 * Norm(Memory Efficiency), "
-            "where higher accuracy, lower latency, and lower peak memory map toward 1.00."
-        ),
-        styles["body"],
-    ))
-
-    sop5_rows = [["Architecture", "Condition", "Norm Acc.", "Norm Latency", "Norm Memory", "Composite Score", "Rank"]]
-    for cond_label, suffix in [("Standard", ""), ("Compressed", "_Compressed")]:
-        cond_entries = []
-        for base_key, label in MODELS_ORDER:
-            entry = metrics.get(f"{base_key}{suffix}")
-            if entry:
-                cond_entries.append((label, entry))
-        cond_entries.sort(key=lambda pair: pair[1].get("composite_score_pct", 0.0), reverse=True)
-        for rank_idx, (label, entry) in enumerate(cond_entries, start=1):
-            sop5_rows.append([
-                label,
-                cond_label,
-                f"{entry.get('norm_accuracy', 0.0):.4f}",
-                f"{entry.get('norm_latency', 0.0):.4f}",
-                f"{entry.get('norm_memory', 0.0):.4f}",
-                f"{entry.get('composite_score_pct', 0.0):.2f}%",
-                f"#{rank_idx}",
-            ])
-    t_sop5 = Table(sop5_rows, colWidths=[30 * mm, 24 * mm, 23 * mm, 26 * mm, 26 * mm, 31 * mm, 18 * mm])
-    t_sop5.setStyle(_std_table_style())
-    story.append(t_sop5)
-    story.append(Spacer(1, 8))
-
-    # Verdict Callout Box
-    verdict_text = _ascii_clean(
-        f"RECOMMENDED DEPLOYMENT ARCHITECTURE: {winner_name} "
-        f"(Composite Score: {bc_std.get('composite_score_pct', 100.0):.2f}% Standard, "
-        f"{bc_cmp.get('composite_score_pct', 100.0):.2f}% Compressed). "
-        f"Basic CNN ranked #1 across all weighted objectives: highest detection accuracy "
-        f"({bc_std.get('accuracy', 0.0) * 100:.2f}% Standard / {bc_cmp.get('accuracy', 0.0) * 100:.2f}% Compressed), "
-        f"zero false positives (100.00% Authentic specificity), fastest inference "
-        f"({bc_std.get('latency_ms', 0.0):.2f} ms / {bc_cmp.get('latency_ms', 0.0):.2f} ms), "
-        f"and lowest peak memory load ({bc_std.get('peak_memory_mb', 0.0):.2f} MB / {bc_cmp.get('peak_memory_mb', 0.0):.2f} MB)."
-    )
-    verdict_box = Table([[Paragraph(verdict_text, styles["badge_ok"])]], colWidths=[178 * mm])
-    verdict_box.setStyle(TableStyle([
+    both = len(firsts) == 2 and all(f == winner_name for f in firsts)
+    verdict = Table([[Paragraph(_ascii_clean(
+        f"<b>Recommended model: {winner_name}.</b> "
+        + ("It ranked #1 on both original and compressed receipts. " if both else "")
+        + "It is the model ForgeGuard uses for its main result."
+    ), styles["body"])]], colWidths=[174 * mm])
+    verdict.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), EMERALD_BG),
-        ("BOX", (0, 0), (-1, -1), 0.8, EMERALD),
-        ("LINEBEFORE", (0, 0), (0, -1), 3.0, EMERALD),
-        ("TOPPADDING", (0, 0), (-1, -1), 8),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-        ("LEFTPADDING", (0, 0), (-1, -1), 10),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+        ("LINEBEFORE", (0, 0), (0, -1), 3, EMERALD),
+        ("TOPPADDING", (0, 0), (-1, -1), 9),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+        ("LEFTPADDING", (0, 0), (-1, -1), 12),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 12),
     ]))
-    story.append(verdict_box)
-    story.append(Spacer(1, 8))
+    story.append(KeepTogether(_section_intro(
+        "SOP 5 - Final verdict", "Overall score and recommended model",
+        "Each model gets a score out of 100: 50% from accuracy, 25% from speed and 25% from memory use. "
+        "Each part runs from 0 (worst of the three models) to 1 (best).",
+        styles) + [t5, Spacer(1, 10), verdict]))
 
-    story.append(HRFlowable(width="100%", thickness=0.6, color=BORDER))
-    story.append(Spacer(1, 4))
-    story.append(Paragraph(
-        "Limitations & Screening Disclaimer: ForgeGuard performs image-level forensic screening on downloadable GCash receipts only "
-        "(screenshots excluded). It does not connect to GCash servers or verify transaction ledger records. "
-        "Treat model verdicts as decision-support indicators alongside official wallet history verification.",
-        styles["small"],
-    ))
 
-    doc.build(
-        story,
-        onFirstPage=lambda c, d: _page_chrome(c, d, doc_title),
-        onLaterPages=lambda c, d: _page_chrome(c, d, doc_title),
-    )
+    doc.build(story, onFirstPage=lambda c, d: _page_chrome(c, d, doc_title),
+              onLaterPages=lambda c, d: _page_chrome(c, d, doc_title))
     return buf.getvalue()
 
 
@@ -970,48 +701,13 @@ def generate_batch_analysis_pdf(batch_rows: List[Dict[str, Any]]) -> bytes:
     """
     buf = io.BytesIO()
     styles = _build_styles()
-    doc_title = "ForgeGuard Batch Receipt Screening Report"
+    doc_title = "Receipt Check Results"
 
-    doc = SimpleDocTemplate(
-        buf,
-        pagesize=A4,
-        leftMargin=16 * mm,
-        rightMargin=16 * mm,
-        topMargin=14 * mm,
-        bottomMargin=16 * mm,
-        title=doc_title,
-        author="ForgeGuard - NDMC CITE BSCS Thesis",
-    )
-
+    doc = _doc(buf, f"ForgeGuard {doc_title}")
     story: List[Any] = []
-    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M")
-
-    # Banner
-    banner = Table(
-        [[
-            Paragraph(
-                "ForgeGuard Batch Receipt Analysis Report<br/>"
-                "<font size='9.5' color='#DCE6F5'>Multi-Receipt Downloadable GCash Screening Summary</font>",
-                styles["title"],
-            )
-        ]],
-        colWidths=[178 * mm],
-    )
-    banner.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), NAVY),
-        ("TOPPADDING", (0, 0), (-1, -1), 12),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 12),
-        ("LEFTPADDING", (0, 0), (-1, -1), 14),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 14),
-        ("LINEBELOW", (0, 0), (-1, -1), 3, COBALT),
-    ]))
-    story.append(banner)
-    story.append(Spacer(1, 5))
-    story.append(Paragraph(
-        f"Generated: {timestamp} | Model: Basic CNN (SOP 5 Recommended) | Preprocessing: ELA Q=90 / 15.0x, 224x224 bilinear / 255.0",
-        styles["small"],
-    ))
-    story.append(Spacer(1, 6))
+    _report_header(story, styles, f"ForgeGuard {doc_title}", [
+        f"Checked with Basic CNN, the recommended model - {datetime.now().strftime('%B %d, %Y %I:%M %p')}",
+    ])
 
     # Normalize rows and tally counts
     total = len(batch_rows)
@@ -1026,11 +722,11 @@ def generate_batch_analysis_pdf(batch_rows: List[Dict[str, Any]]) -> bytes:
         verdict_raw = _ascii_clean(row.get("verdict") or row.get("prediction") or "")
 
         if is_valid is False or "invalid" in status_raw or "reject" in status_raw or "invalid" in verdict_raw.lower():
-            status_label = "Invalid Input"
-            verdict_label = "Rejected"
+            status_label = "Not accepted"
+            verdict_label = "Not accepted"
             n_invalid += 1
         else:
-            status_label = "Valid GCash"
+            status_label = "Accepted"
             if "forged" in verdict_raw.lower() or "tampered" in verdict_raw.lower():
                 verdict_label = "Forged"
                 n_forged += 1
@@ -1043,24 +739,24 @@ def generate_batch_analysis_pdf(batch_rows: List[Dict[str, Any]]) -> bytes:
         conf_raw = row.get("confidence")
         if conf_raw is None:
             conf_raw = row.get("probability", row.get("score"))
-        if verdict_label == "Rejected" or conf_raw is None:
+        if verdict_label == "Not accepted" or conf_raw is None:
             conf_str = "-"
         else:
             try:
                 c_val = float(conf_raw)
                 if 0.0 <= c_val <= 1.0:
-                    conf_str = f"{c_val * 100.0:.2f}%"
+                    conf_str = f"{c_val * 100.0:.1f}%"
                 else:
-                    conf_str = f"{c_val:.2f}%"
+                    conf_str = f"{c_val:.1f}%"
             except (TypeError, ValueError):
                 conf_str = _ascii_clean(conf_raw)
 
         lat_raw = row.get("latency_ms", row.get("latency"))
-        if verdict_label == "Rejected" or lat_raw is None:
+        if verdict_label == "Not accepted" or lat_raw is None:
             lat_str = "-"
         else:
             try:
-                lat_str = f"{float(lat_raw):.2f} ms"
+                lat_str = f"{float(lat_raw):.0f} ms"
             except (TypeError, ValueError):
                 lat_str = _ascii_clean(lat_raw)
 
@@ -1078,18 +774,16 @@ def generate_batch_analysis_pdf(batch_rows: List[Dict[str, Any]]) -> bytes:
             Paragraph(f"<b><font color='#BE123C'>{n_forged}</font></b>", styles["kpi_val"]),
             Paragraph(f"<b><font color='#B45309'>{n_invalid}</font></b>", styles["kpi_val"]),
         ], [
-            Paragraph("TOTAL UPLOADED", styles["kpi_lbl"]),
-            Paragraph("AUTHENTIC", styles["kpi_lbl"]),
-            Paragraph("FORGED", styles["kpi_lbl"]),
-            Paragraph("INVALID / REJECTED", styles["kpi_lbl"]),
+            Paragraph("Checked", styles["kpi_lbl"]),
+            Paragraph("Authentic", styles["kpi_lbl"]),
+            Paragraph("Forged", styles["kpi_lbl"]),
+            Paragraph("Not accepted", styles["kpi_lbl"]),
         ]],
-        colWidths=[44.5 * mm] * 4,
+        colWidths=[43.5 * mm] * 4,
     )
     kpi.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), BG_LIGHT),
-        ("BOX", (0, 0), (-1, -1), 0.7, BORDER),
-        ("INNERGRID", (0, 0), (-1, -1), 0.5, BORDER),
-        ("LINEABOVE", (0, 0), (-1, 0), 2.0, NAVY),
+        ("BACKGROUND", (0, 0), (-1, -1), SOFT_BG),
+        ("LINEAFTER", (0, 0), (-2, -1), 0.5, RULE),
         ("TOPPADDING", (0, 0), (-1, 0), 7),
         ("BOTTOMPADDING", (0, 0), (-1, 0), 1),
         ("TOPPADDING", (0, 1), (-1, 1), 1),
@@ -1098,22 +792,22 @@ def generate_batch_analysis_pdf(batch_rows: List[Dict[str, Any]]) -> bytes:
     story.append(kpi)
     story.append(Spacer(1, 10))
 
-    story.append(_make_section_header("BATCH", "Per-Receipt Screening Results", styles))
-    story.append(Spacer(1, 4))
+    story.append(Paragraph("Results for each receipt", styles["h2"]))
 
     if not norm_rows:
         story.append(Paragraph("No receipt records were provided for this batch report.", styles["body"]))
     else:
-        table_data = [["#", "File Name", "Gate Status", "Verdict", "Confidence", "Latency", "Reason / Notes"]]
+        table_data = [["#", "File", "Status", "Result", "Confidence", "Time", "Notes"]]
         for r in norm_rows:
             table_data.append(list(r))
         tbl = Table(
             table_data,
-            colWidths=[8 * mm, 36 * mm, 21 * mm, 19 * mm, 19 * mm, 18 * mm, 57 * mm],
+            colWidths=[8 * mm, 36 * mm, 22 * mm, 22 * mm, 20 * mm, 14 * mm, 52 * mm],
             repeatRows=1,
         )
         tstyle = _std_table_style()
-        tstyle.add("ALIGN", (6, 1), (6, -1), "LEFT")
+        tstyle.add("ALIGN", (6, 0), (6, -1), "LEFT")
+        tstyle.add("ALIGN", (1, 0), (1, -1), "LEFT")
         for row_idx, r in enumerate(norm_rows, start=1):
             verdict = r[3]
             if verdict == "Authentic":
@@ -1124,7 +818,7 @@ def generate_batch_analysis_pdf(batch_rows: List[Dict[str, Any]]) -> bytes:
                 tstyle.add("TEXTCOLOR", (3, row_idx), (3, row_idx), CRIMSON)
                 tstyle.add("FONTNAME", (3, row_idx), (3, row_idx), "Helvetica-Bold")
                 tstyle.add("BACKGROUND", (3, row_idx), (3, row_idx), CRIMSON_BG)
-            elif verdict == "Rejected":
+            elif verdict == "Not accepted":
                 tstyle.add("TEXTCOLOR", (3, row_idx), (3, row_idx), AMBER)
                 tstyle.add("FONTNAME", (3, row_idx), (3, row_idx), "Helvetica-Bold")
                 tstyle.add("BACKGROUND", (3, row_idx), (3, row_idx), AMBER_BG)
@@ -1135,8 +829,8 @@ def generate_batch_analysis_pdf(batch_rows: List[Dict[str, Any]]) -> bytes:
     story.append(HRFlowable(width="100%", thickness=0.6, color=BORDER))
     story.append(Spacer(1, 4))
     story.append(Paragraph(
-        "Notice: Invalid inputs are hard-rejected before CNN inference and excluded from verdict statistics. "
-        "ForgeGuard performs offline image-level forensic screening only; verify transactions directly inside the official GCash app ledger.",
+        "Note: Images that are not downloadable GCash receipts are not checked and are not counted in the results. "
+        "ForgeGuard only checks the image; always confirm the payment in your GCash transaction history.",
         styles["small"],
     ))
 

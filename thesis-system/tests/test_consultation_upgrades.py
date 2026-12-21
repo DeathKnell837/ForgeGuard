@@ -210,11 +210,11 @@ class TestReportGenerator(unittest.TestCase):
         # Verify strict SOP 1 -> SOP 2 -> SOP 3 -> SOP 4 -> SOP 5 ordering of section headers
         positions = []
         for label in [
-            "Overall Detection Performance",
-            "Forgery Subtype Accuracy",
-            "Computational Efficiency",
-            "Compression Robustness",
-            "Weighted Min-Max Composite Score",
+            "How accurate is each model?",
+            "Edited vs. generated receipts",
+            "How fast and light is each model?",
+            "Does Messenger compression change the results?",
+            "Overall score and recommended model",
         ]:
             idx = full_text.find(label)
             self.assertNotEqual(idx, -1, f"Missing section header '{label}' in PDF")
@@ -222,7 +222,7 @@ class TestReportGenerator(unittest.TestCase):
         self.assertEqual(positions, sorted(positions), f"SOP sections out of order: {positions}")
         self.assertNotIn("Fake", full_text)
         self.assertIn("Basic CNN", full_text)
-        self.assertIn("100.00%", full_text)
+        self.assertIn("100.0%", full_text)
 
     def test_sop_comparison_csv(self) -> None:
         csv_text = generate_sop_comparison_csv(self.metrics)

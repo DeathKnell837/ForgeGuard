@@ -87,7 +87,8 @@ def _read_css_file(css_path, mtime):
     return ''
 
 
-def get_cached_css():
+@st.cache_resource(show_spinner=False)
+def _build_css(mtimes):
     for css_file in [
         os.path.join(APP_DIR, 'premium_css.py'),
         os.path.join(os.path.dirname(os.path.dirname(APP_DIR)), 'premium_css.py'),
@@ -122,6 +123,7 @@ def get_cached_css():
 
 def _resolve_brand_logo_path():
     for path in [
+        os.path.join(APP_DIR, 'assets', 'forgeguard_mark.png'),
         os.path.join(APP_DIR, 'assets', 'forgeguard_logo.png'),
         os.path.join(SYS_DIR, 'webapp', 'assets', 'forgeguard_logo.png'),
         os.path.join(SYS_DIR, 'assets', 'forgeguard_logo.png'),
@@ -148,7 +150,7 @@ def _load_cropped_logo_bytes(logo_path, mtime, size=256, crop_frac=0.10):
         return buf.getvalue()
 
 
-def get_brand_logo_b64(size=256, crop_frac=0.10):
+def get_brand_logo_b64(size=256, crop_frac=0.0):
     path = _resolve_brand_logo_path()
     if not path:
         return ''
@@ -163,9 +165,15 @@ def get_brand_favicon_image():
     if not path:
         return None
     try:
-        return Image.open(io.BytesIO(_load_cropped_logo_bytes(path, os.path.getmtime(path), 64, 0.10)))
+        return Image.open(io.BytesIO(_load_cropped_logo_bytes(path, os.path.getmtime(path), 64, 0.0)))
     except Exception:
         return None
+
+
+def get_cached_css():
+    files = [os.path.join(APP_DIR, 'premium_css.py')] + [os.path.join(APP_DIR, 'assets', f) for f in os.listdir(os.path.join(APP_DIR, 'assets')) if f.startswith('forensic_')] if os.path.isdir(os.path.join(APP_DIR, 'assets')) else []
+    mt = tuple(os.path.getmtime(f) for f in files if os.path.isfile(f))
+    return _build_css(mt)
 
 
 PREMIUM_CSS = get_cached_css()
@@ -173,7 +181,7 @@ _BRAND_LOGO_B64 = get_brand_logo_b64()
 
 # --- Page Config ---
 st.set_page_config(
-    page_title='ForgeGuard | CNN Receipt Classification Demo',
+    page_title='ForgeGuard | GCash Receipt Checker',
     page_icon=get_brand_favicon_image(),
     layout='wide',
     initial_sidebar_state='collapsed',
@@ -236,9 +244,9 @@ def get_records_path():
 
 def get_model_info():
     return {
-        'Basic CNN': {'params': '~11.2M', 'arch': 'Custom 3-layer sequential CNN'},
-        'MobileNetV2': {'params': '~3.4M', 'arch': 'Lightweight inverted residual blocks'},
-        'ResNet50': {'params': '~23.5M', 'arch': '50-layer deep residual network'},
+        'Basic CNN': {'params': '~11.2M', 'arch': 'Custom 3-layer sequential CNN', 'note': 'Recommended • most accurate and fastest'},
+        'MobileNetV2': {'params': '~3.4M', 'arch': 'Lightweight inverted residual blocks', 'note': 'Lightweight model made for phones'},
+        'ResNet50': {'params': '~23.5M', 'arch': '50-layer deep residual network', 'note': 'Large, deep model (50 layers)'},
     }
 
 
@@ -486,17 +494,17 @@ body{{background:transparent;display:flex;flex-direction:column;align-items:cent
 .badge{{position:absolute;top:8px;padding:3px 9px;border-radius:999px;font-size:10px;font-weight:700;background:rgba(7,16,33,0.82);color:#E2E8F0;pointer-events:none;z-index:3;}}
 .b-left{{left:8px;}}.b-right{{right:8px;}}.hint{{font-size:11px;color:#94A3B8;margin-top:6px;}}
 </style></head><body>
-<div class="controls"><button class="pill active" id="bh" type="button">Heatmap</button><button class="pill" id="be" type="button">ELA Matrix</button></div>
+<div class="controls"><button class="pill active" id="bh" type="button">Heatmap</button><button class="pill" id="be" type="button">Edit Map</button></div>
 <div class="stage" id="st"><img src="{orig_uri}" alt="Original"/><div class="after-wrap" id="aw"><img id="ai" src="{heat_uri}" alt="Overlay"/></div>
 <span class="badge b-left">Original</span><span class="badge b-right" id="rl">Heatmap</span><div class="divider" id="dv"></div>
 <div class="handle" id="hd"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 3 12 9 6"/><polyline points="15 6 21 12 15 18"/></svg></div></div>
-<div class="hint">Drag handle left or right to compare</div>
+<div class="hint">Drag the handle to compare</div>
 <script>(function(){{var st=document.getElementById('st'),aw=document.getElementById('aw'),dv=document.getElementById('dv'),hd=document.getElementById('hd'),ai=document.getElementById('ai'),rl=document.getElementById('rl'),bh=document.getElementById('bh'),be=document.getElementById('be'),d=false;
 function s(x){{var r=st.getBoundingClientRect(),p=Math.max(0,Math.min(100,((x-r.left)/r.width)*100));aw.style.clipPath='inset(0 0 0 '+p+'%)';dv.style.left=p+'%';hd.style.left=p+'%';}}
 st.addEventListener('pointerdown',function(e){{d=true;st.setPointerCapture(e.pointerId);s(e.clientX);}});
 st.addEventListener('pointermove',function(e){{if(d)s(e.clientX);}});st.addEventListener('pointerup',function(){{d=false;}});st.addEventListener('pointercancel',function(){{d=false;}});
 bh.onclick=function(){{ai.src='{heat_uri}';rl.textContent='Heatmap';bh.classList.add('active');be.classList.remove('active');}};
-be.onclick=function(){{ai.src='{ela_uri}';rl.textContent='ELA Matrix';be.classList.add('active');bh.classList.remove('active');}};}})();</script></body></html>''', height=frame_h + 74, scrolling=False)
+be.onclick=function(){{ai.src='{ela_uri}';rl.textContent='Edit Map';be.classList.add('active');bh.classList.remove('active');}};}})();</script></body></html>''', height=frame_h + 74, scrolling=False)
 
 
 # --- Records & Sample Loaders ---
@@ -554,11 +562,11 @@ def _render_benchmark_log_table():
     )
     render_html(
         f'<div class="fg-table-card" style="margin-top:24px;"><div class="fg-table-card-head">'
-        f'<div><div class="fg-panel-title">Benchmark Records (Logs and Records)</div>'
-        f'<div class="fg-panel-subtitle">Database Layer (Thesis Figure 4 &amp; Section 2.5.3): Validated GCash receipts only</div></div>'
-        f'<div class="fg-records-count">{len(recs)} Records Logged</div></div>'
+        f'<div><div class="fg-panel-title">Recent Checks</div>'
+        f'<div class="fg-panel-subtitle">Latest results saved by this site (accepted GCash receipts only)</div></div>'
+        f'<div class="fg-records-count">{len(recs)} saved</div></div>'
         f'<div class="fg-table-scroll"><table class="fg-log-table">'
-        f'<thead><tr><th>Date and time</th><th>Architecture</th><th>Prediction result</th><th>Confidence score</th><th>Processing time</th><th>Memory load</th></tr></thead>'
+        f'<thead><tr><th>Date &amp; time</th><th>Model</th><th>Result</th><th>' + tip('Confidence') + '</th><th>' + tip('Time', side='r') + '</th><th>' + tip('Memory', side='r') + '</th></tr></thead>'
         f'<tbody>{rows_html}</tbody></table></div></div>'
     )
 
@@ -587,25 +595,33 @@ def load_evaluation_metrics():
     return {}
 
 
-# --- Legal Modals (RA 10173) ---
+@st.cache_data(show_spinner=False)
+def build_sop_reports():
+    metrics = load_evaluation_metrics()
+    pdf = _core_generate_sop_pdf(metrics, get_model_info()) if _core_generate_sop_pdf else None
+    csv = _core_generate_sop_csv(metrics) if _core_generate_sop_csv else ''
+    return pdf, csv
+
+
+# --- Legal Text (RA 10173) ---
 _TERMS_HTML = '''
-<div class="fg-legal-highlight"><strong>Academic Research Prototype:</strong> ForgeGuard is a BSCS thesis tool developed at Notre Dame of Midsayap College (CITE). It is not an official GCash or Globe Fintech Innovations, Inc. product.</div>
-<div class="fg-legal-section"><h4>1. Purpose &amp; Authorized Use</h4>Provides image-level forensic screening of downloadable GCash transaction receipts using Error Level Analysis (ELA Q=90, 15.0x) and three CNN architectures (Basic CNN, MobileNetV2, ResNet50) strictly for academic evaluation and preliminary screening.</div>
-<div class="fg-legal-section"><h4>2. Accepted Inputs</h4>Submit only full-frame downloadable GCash receipts (PNG, JPG, JPEG, WEBP), up to 10 files per batch. Screenshots, cropped captures, photos of screens, other wallets, and non-receipts are rejected prior to model execution.</div>
-<div class="fg-legal-section"><h4>3. Non-Verification Disclaimer</h4>ForgeGuard analyzes image compression artifacts only and does <strong>not</strong> connect to GCash or banking servers. Always verify payment finality inside the official GCash app before releasing goods or funds.</div>
-<div class="fg-legal-section"><h4>4. Responsibility &amp; Liability</h4>This prototype is provided "as is" for academic demonstration without warranty. Users must perform secondary verification before acting on any automated verdict.</div>
+<div class="fg-legal-highlight"><strong>School research project:</strong> ForgeGuard was made for a BSCS thesis at Notre Dame of Midsayap College (CITE). It is not made by, or connected to, GCash or Globe Fintech Innovations, Inc.</div>
+<div class="fg-legal-section"><h4>1. What it is for</h4>ForgeGuard checks images of GCash receipts for signs of editing. It is meant for research and as a first check only.</div>
+<div class="fg-legal-section"><h4>2. What you can upload</h4>Only full GCash receipts saved with the Download button (PNG, JPG, JPEG or WEBP), up to 10 at a time. Screenshots, cropped images, photos of a screen, other e-wallets and other images are turned away before any check.</div>
+<div class="fg-legal-section"><h4>3. It does not confirm payments</h4>ForgeGuard only looks at the image. It does <strong>not</strong> connect to GCash or any bank. Always confirm the payment inside your GCash app before handing over goods or money.</div>
+<div class="fg-legal-section"><h4>4. No guarantee</h4>This prototype is provided "as is" for school demonstration. Results can be wrong, so double-check before acting on them.</div>
 '''
 
 _PRIVACY_HTML = '''
-<div class="fg-legal-highlight"><strong>Data Privacy Act of 2012 (RA 10173):</strong> ForgeGuard processes uploaded receipt images under strict academic data-minimization, purpose-limitation, and security principles aligned with Republic Act No. 10173.</div>
-<div class="fg-legal-section"><h4>1. Research Purpose</h4>Images submitted are processed solely to evaluate forgery detection accuracy, latency, and memory efficiency for the BSCS thesis <em>Receipt or Deceit</em>. No commercial profiling or third-party sharing occurs.</div>
-<div class="fg-legal-section"><h4>2. Session-Only Inference &amp; Zero GCash Server Access</h4>Uploaded images are decoded transiently in memory during your active session and are <strong>not</strong> saved to a public archive or sent to GCash or banking servers. Only anonymized performance metrics (model, verdict, confidence, latency, memory, timestamp) are recorded for valid receipts.</div>
-<div class="fg-legal-section"><h4>3. One-Year Post-Acceptance Retention &amp; Deletion</h4>Curated research dataset artifacts collected separately with participant consent are stored securely for a maximum of <strong>one (1) year after formal thesis acceptance</strong>, after which raw copies are permanently deleted.</div>
-<div class="fg-legal-section"><h4>4. Right to Withdraw &amp; Contact</h4>Data subjects retain the right to access, withdraw consent, or request deletion of consented research data at any time. Researchers: <strong>Rogie P. Bacanto</strong> &amp; <strong>Daniela S. Ungab</strong> (Adviser: <strong>Ms. Doris Ann Mariano</strong>), CITE, Notre Dame of Midsayap College.</div>
+<div class="fg-legal-highlight"><strong>Data Privacy Act of 2012 (RA 10173):</strong> We collect as little as possible, use it only for this research, and keep it safe.</div>
+<div class="fg-legal-section"><h4>1. Why we use your image</h4>Your receipt is only used to test how well the models catch forged receipts for the thesis <em>Receipt or Deceit</em>. It is never sold or shared. Using ForgeGuard, and sending receipts for our dataset, is voluntary.</div>
+<div class="fg-legal-section"><h4>2. What we keep</h4>Your image stays in memory only while you use the site. It is <strong>not</strong> stored or sent to GCash or any bank. For accepted receipts we record only the model, result, confidence, time, memory and date.</div>
+<div class="fg-legal-section"><h4>3. How long research data is kept</h4>Receipts given to us with permission for the dataset are kept for at most <strong>one (1) year after the thesis is accepted</strong>, then permanently deleted.</div>
+<div class="fg-legal-section"><h4>4. Your rights and contact</h4>You can ask to see, withdraw or delete your research data at any time. Contact <strong>Rogie P. Bacanto</strong> or <strong>Daniela S. Ungab</strong> (Adviser: <strong>Ms. Doris Ann Mariano</strong>), CITE, Notre Dame of Midsayap College.</div>
 '''
 
 if hasattr(st, 'dialog'):
-    @st.dialog('Terms & Conditions / User Agreement', width='large')
+    @st.dialog('Terms and Conditions / User Agreement', width='large')
     def open_terms_modal():
         render_html(_TERMS_HTML)
         if st.button('Close', key='fg_close_terms', use_container_width=True):
@@ -621,21 +637,98 @@ else:
     def open_privacy_modal(): st.session_state['_fg_inline_modal'] = 'privacy'
 
 
-def render_footer(key_prefix, show_links=True):
+def _welcome_go(page_name=None):
+    if page_name:
+        st.session_state['_fg_goto'] = page_name
+
+
+def _switch_tab_js(page_name):
+    """Main nav tabs switch in the browser only, so jump to a tab by clicking it from a tiny script."""
+    components.html(
+        '<script>(function(){var n=0,t=' + json.dumps(page_name) + ';(function f(){'
+        'var d=window.parent.document,b=[].slice.call(d.querySelectorAll(\'.st-key-fg_nav [data-testid="stTab"]\'))'
+        '.find(function(e){return e.innerText.trim()===t;});'
+        'if(b){b.click();window.parent.scrollTo({top:0,behavior:"smooth"});}else if(n++<40){setTimeout(f,100);}})();})();</script>',
+        height=0, width=0,
+    )
+
+
+_WELCOME_LOGO = (f'<img class="fg-wm-logo" src="data:image/png;base64,{_BRAND_LOGO_B64}" alt="ForgeGuard logo" width="76" height="76"/>'
+                 if _BRAND_LOGO_B64 else '')
+
+
+def _wm_icon(path):
+    return ('<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+            f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{path}</svg>')
+
+
+_WM_TILES = [
+    ('fg-wm-blue', _wm_icon('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>'),
+     'Upload', 'Receipts saved with the GCash Download button'),
+    ('fg-wm-violet', _wm_icon('<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>'),
+     'Check', 'Up to 10 at once, or try a sample receipt'),
+    ('fg-wm-green', _wm_icon('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>'),
+     'Image only', 'Never connects to GCash or any bank'),
+]
+
+_WELCOME_MODAL_HTML = (
+    '<div class="fg-welcome-modal">'
+    f'<div class="fg-wm-hero"><div class="fg-wm-logo-wrap">{_WELCOME_LOGO}</div>'
+    '<div class="fg-wm-kicker">Welcome to</div>'
+    '<div class="fg-wm-title">ForgeGuard</div>'
+    '<div class="fg-wm-tagline">Check if a GCash receipt is <span class="fg-welcome-ok">Authentic</span> or <span class="fg-welcome-bad">Forged</span></div>'
+    '<div class="fg-wm-desc">Built for our BSCS thesis <em>Receipt or Deceit</em>, ForgeGuard compares three AI models '
+    '(Basic CNN, MobileNetV2 and ResNet50) to find the best one at spotting forged receipts.</div></div>'
+    '<div class="fg-wm-tiles">'
+    + ''.join(
+        f'<div class="fg-wm-tile"><span class="fg-wm-icon {tone}">{icon}</span>'
+        f'<div class="fg-wm-tile-title">{title}</div><div class="fg-wm-tile-text">{text}</div></div>'
+        for tone, icon, title, text in _WM_TILES
+    )
+    + '</div>'
+    '<div class="fg-wm-legal">' + _wm_icon('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>') +
+    '<span>By continuing, you agree to the <strong>Terms and Conditions / User Agreement</strong> and the '
+    '<strong>Data Privacy Notice (RA 10173)</strong>. Your images are not stored.</span></div>'
+    '<div class="fg-wm-foot">Notre Dame of Midsayap College (CITE) &bull; Bacanto &amp; Ungab</div>'
+    '</div>'
+)
+
+if hasattr(st, 'dialog'):
+    @st.dialog('ForgeGuard', width='medium')
+    def open_welcome_modal():
+        render_html(_WELCOME_MODAL_HTML)
+        with st.expander('Read the Terms and Data Privacy Notice', icon=':material/description:'):
+            render_html(_TERMS_HTML + _PRIVACY_HTML)
+        c1, c2 = st.columns(2)
+        with c1:
+            if st.button('How to Use', key='fg_welcome_howto', use_container_width=True, on_click=_welcome_go, args=('How to Use',)):
+                st.rerun()
+        with c2:
+            if st.button('Get Started', key='fg_welcome_start', type='primary', use_container_width=True, on_click=_welcome_go):
+                st.rerun()
+else:
+    def open_welcome_modal():
+        pass
+
+
+def render_footer(key_prefix):
     render_html(
         '<div class="fg-footer"><div class="fg-scope-disclaimer">'
-        'Forensic Delimitation: Classifies image manipulation and compression artifacts using Error Level Analysis (ELA) and Convolutional Neural Networks. Does not connect to or verify financial records on GCash or banking servers.'
+        'ForgeGuard only checks the receipt image. It does not connect to GCash or any bank, so always confirm payments in your GCash app.'
         '</div></div>'
     )
-    if show_links:
-        with st.container(key=f'fg-footer-links-{key_prefix}'):
-            _, fc2, fc3, _ = st.columns([0.18, 0.32, 0.32, 0.18])
-            with fc2:
-                if st.button('Terms & Conditions / User Agreement', key=f'{key_prefix}_terms_btn', use_container_width=True):
-                    open_terms_modal()
-            with fc3:
-                if st.button('Data Privacy Notice (RA 10173)', key=f'{key_prefix}_privacy_btn', use_container_width=True):
-                    open_privacy_modal()
+    with st.container(key=f'fg-footer-links-{key_prefix}'):
+        _, fc2, fc3, _ = st.columns([0.2, 0.3, 0.3, 0.2])
+        with fc2:
+            if st.button('Terms and Conditions / User Agreement', key=f'{key_prefix}_terms_btn', use_container_width=True):
+                open_terms_modal()
+        with fc3:
+            if st.button('Data Privacy Notice (RA 10173)', key=f'{key_prefix}_privacy_btn', use_container_width=True):
+                open_privacy_modal()
+    render_html(
+        '<div class="fg-footer-credit">&copy; 2026 ForgeGuard &bull; BSCS Thesis, Notre Dame of Midsayap College (CITE)<br/>'
+        'Rogie P. Bacanto &amp; Daniela S. Ungab &bull; Adviser: Ms. Doris Ann Mariano</div>'
+    )
     if not hasattr(st, 'dialog'):
         am = st.session_state.get('_fg_inline_modal')
         if am in ('terms', 'privacy'):
@@ -649,24 +742,24 @@ def render_rejection_card(filename, val_result):
     render_html(
         f'<div class="fg-rejection-card" role="alert"><div class="fg-rejection-head">'
         f'<div class="fg-rejection-icon">{SVG_ALERT_MD}</div>'
-        f'<div><div class="fg-rejection-badge">Hard Validation Gate &bull; Rejected</div>'
+        f'<div><div class="fg-rejection-badge">Not accepted</div>'
         f'<div class="fg-rejection-title">Invalid Input: Not a Downloadable GCash Receipt</div>'
         f'<div class="fg-rejection-file">File: {esc(filename)}</div></div></div>'
         f'<div class="fg-rejection-reason">{esc(humanize_rejection_reason(raw_reason, checks))}</div>'
         f'<div class="fg-rejection-grid">'
-        f'<div class="fg-rejection-box"><div class="fg-rejection-box-title fg-title-ok">Accepted Files</div>'
-        f'<ul class="fg-rejection-list"><li>Official downloadable GCash receipt</li><li>Full uncropped portrait layout</li><li>PNG, JPG, JPEG, or WEBP</li></ul></div>'
-        f'<div class="fg-rejection-box"><div class="fg-rejection-box-title fg-title-no">Excluded Files</div>'
-        f'<ul class="fg-rejection-list"><li>Phone screenshots &amp; status bars</li><li>Cropped or camera-photo captures</li><li>Other wallets or non-receipts</li></ul></div></div>'
-        f'<div class="fg-rejection-suppressed">Security Gate Active: CNN inference, confidence scores, heatmaps, and benchmark logging were completely suppressed for this input.</div></div>'
+        f'<div class="fg-rejection-box"><div class="fg-rejection-box-title fg-title-ok">Accepted</div>'
+        f'<ul class="fg-rejection-list"><li>Receipt saved with the GCash Download button</li><li>The full receipt, not cropped</li><li>PNG, JPG, JPEG or WEBP</li></ul></div>'
+        f'<div class="fg-rejection-box"><div class="fg-rejection-box-title fg-title-no">Not accepted</div>'
+        f'<ul class="fg-rejection-list"><li>Phone screenshots</li><li>Cropped images or photos of a screen</li><li>Other e-wallets or non-receipts</li></ul></div></div>'
+        f'<div class="fg-rejection-suppressed">No result was given and nothing was saved for this image.</div></div>'
     )
-    with st.expander('Show technical validation details', expanded=False):
+    with st.expander('Show details', expanded=False):
         pm = checks.get('passed') if isinstance(checks.get('passed'), dict) else {}
         items = ''.join(
             f'<li><strong class="{"fg-verdict-text-authentic" if v else "fg-verdict-text-forged"}">[{"PASS" if v else "FAIL"}]</strong> {esc(str(k).replace("_"," ").title())}</li>'
             for k, v in pm.items()
-        ) or '<li>Rejected prior to model execution.</li>'
-        render_html(f'<div style="font-size:12.5px;color:#CBD5E1;line-height:1.55;"><div><strong>Validator detail:</strong> {esc(raw_reason)}</div><ul style="margin:8px 0 0;padding-left:18px;">{items}</ul></div>')
+        ) or '<li>Stopped before the models ran.</li>'
+        render_html(f'<div style="font-size:12.5px;color:#CBD5E1;line-height:1.55;"><div><strong>Reason:</strong> {esc(raw_reason)}</div><ul style="margin:8px 0 0;padding-left:18px;">{items}</ul></div>')
 
 
 def render_model_cards_html(results, model_info):
@@ -678,12 +771,12 @@ def render_model_cards_html(results, model_info):
         out.append(
             f'<div class="fg-result-card fg-verdict-{vl} fg-card-stagger-{idx}">'
             f'<div class="fg-result-head"><div><div class="fg-model-name">{esc(m_name)}</div>'
-            f'<div class="fg-model-badge">{esc(meta.get("arch",""))} &bull; {esc(meta.get("params",""))}</div></div>'
+            f'<div class="fg-model-badge">{esc(meta.get("note",""))}</div></div>'
             f'<div class="fg-result-score-col"><div><span class="fg-verdict-pill fg-verdict-pill-{vl}">{esc(res["verdict"])}</span></div>'
             f'<div class="fg-confidence fg-conf-{vl}">{res["confidence"]:.1f}%</div></div></div>'
             f'<div class="fg-conf-track"><div class="fg-conf-fill fg-conf-fill-{vl}" style="width:{cc:.1f}%;"></div></div>'
-            f'<div class="fg-result-meta-row"><span>Processing: <span class="fg-meta-accent-lat">{res["latency_ms"]:.1f} ms</span> &bull; Memory Load: <span class="fg-meta-accent-mem">{res.get("memory_mb",0.0):.1f} MB</span></span>'
-            f'<span>{esc(res.get("timestamp",""))}</span></div></div>'
+            f'<div class="fg-result-meta-row"><span>Time: <span class="fg-meta-accent-lat">{res["latency_ms"]:.1f} ms</span> &bull; Memory: <span class="fg-meta-accent-mem">{res.get("memory_mb",0.0):.1f} MB</span></span>'
+            f'<span>Confidence</span></div></div>'
         )
     return ''.join(out)
 
@@ -696,62 +789,141 @@ def compute_consensus(results):
     return (pv, f'{agree}/{len(results)} agree ({pv})', pc)
 
 
+def render_verdict_summary(results):
+    pv, _, pc = compute_consensus(results)
+    agree = sum(1 for r in results.values() if r.get('verdict') == pv)
+    vl = pv.lower()
+    if pv == 'Authentic':
+        title, msg = 'Looks Authentic', 'No signs of editing were found in this receipt.'
+    else:
+        title, msg = 'Possibly Forged', 'Signs of editing were found. Confirm this payment in your GCash app before accepting it.'
+    render_html(
+        f'<div class="fg-verdict-banner fg-verdict-banner-{vl}"><div>'
+        f'<div class="fg-verdict-banner-kicker">Result</div>'
+        f'<div class="fg-verdict-banner-title">{title}</div>'
+        f'<div class="fg-verdict-banner-desc">{msg}</div></div>'
+        f'<div class="fg-verdict-banner-side"><div class="fg-verdict-banner-num">{pc:.1f}%</div>'
+        f'<div class="fg-verdict-banner-label">Confidence &bull; {agree} of {len(results)} models agree</div></div></div>'
+    )
+
+
 def render_single_valid_view(image, analysis, model_info):
     results, ela_img, overlay = analysis['results'], analysis['ela_img'], analysis['overlay']
+    render_verdict_summary(results)
     col1, col2 = st.columns([0.40, 0.60], gap="large")
     with col1:
         with st.container(key='fg-exhibit-stage'):
-            t_cmp, t_orig, t_ela, t_heat = st.tabs(["Compare", "Original Exhibit", "ELA Residual Matrix", "Tamper Heatmap"])
+            t_cmp, t_orig, t_ela, t_heat = st.tabs(["Compare", "Original", "Edit Map (ELA)", "Heatmap"])
             with t_cmp:
                 render_before_after_slider(image, ela_img, overlay)
             with t_orig:
                 st.image(image, width='stretch')
-                render_html('<div class="fg-img-caption">Source transaction receipt exhibit</div>')
+                render_html('<div class="fg-img-caption">Your receipt</div>')
             with t_ela:
                 st.image(ela_img, width='stretch')
-                render_html('<div class="fg-img-caption">Q=90 Error Level Analysis (15.0&times; difference amplification)</div>')
+                render_html('<div class="fg-img-caption">Bright spots show where the image may have been changed</div>')
             with t_heat:
                 st.image(overlay, width='stretch')
-                render_html('<div class="fg-img-caption">Forensic variance hotspot localization overlay</div>')
-        render_html('<div class="fg-exhibit-meta"><div>Input Target: 224 &times; 224 px (ELA Transform)</div><div>Decision Threshold: 0.50 (Sigmoid &ge; 0.50 &rarr; Forged)</div></div>')
+                render_html('<div class="fg-img-caption">Warm colors mark the areas most likely edited</div>')
     with col2:
         with st.container(key='fg-results-stack'):
             render_html(render_model_cards_html(results, model_info))
+            render_html('<div class="fg-table-note">The main result comes from <strong>Basic CNN</strong>, the most accurate model in our tests. See <strong>How to Use</strong> to learn how to read it.</div>')
 
-    render_html('<div class="fg-subhead-kicker">Tri-Spectral Forensic Evidence Decomposition</div>')
-    with st.container(key='fg-trispectral-gallery'):
-        g1, g2, g3 = st.columns(3)
-        with g1:
-            render_html('<div class="fg-tri-header fg-tri-orig"><div class="fg-tri-title">Original Document</div><div class="fg-tri-sub">Raw input raster</div></div>')
-            st.image(image, width='stretch')
-        with g2:
-            render_html('<div class="fg-tri-header fg-tri-ela"><div class="fg-tri-title">ELA Compression Matrix</div><div class="fg-tri-sub">90Q residual noise (15.0&times;)</div></div>')
-            st.image(ela_img, width='stretch')
-        with g3:
-            render_html('<div class="fg-tri-header fg-tri-heat"><div class="fg-tri-title">Tamper Heatmap Overlay</div><div class="fg-tri-sub">Forensic hotspot localization</div></div>')
-            st.image(overlay, width='stretch')
 
-    render_html(
-        '<div class="fg-panel"><div class="fg-panel-header"><div>'
-        '<div class="fg-panel-title">How the AI Analyzes This Receipt</div>'
-        '<div class="fg-panel-subtitle">Signal decomposition and convolutional feature extraction mechanics</div></div></div>'
-        '<div class="fg-how-grid">'
-        '<div class="fg-how-step"><div class="fg-how-step-title fg-how-ela">1. ELA Compression Physics</div><div>The receipt is re-encoded at Q=90 JPEG quality. Altered text or amounts have different error potentials, creating high-frequency residual spikes.</div></div>'
-        '<div class="fg-how-step"><div class="fg-how-step-title fg-how-heat">2. Thermal Heatmap Localization</div><div>The thermal overlay isolates residuals exceeding the noise floor so localized regions with anomalous compression gradients glow warm orange-red.</div></div>'
-        '<div class="fg-how-step"><div class="fg-how-step-title fg-how-cnn">3. Multi-CNN Classification</div><div>The 224&times;224 normalized ELA tensor is evaluated across Basic CNN, MobileNetV2, and ResNet50 (Authentic &lt; 0.50 &le; Forged).</div></div>'
-        '</div></div>'
-    )
+HELP_TEXT = {
+    'Images': 'Standard = the original receipt image. Compressed = the same image after being sent through Messenger, which lowers its quality.',
+    'Accuracy': 'Out of all receipts, how many the model got right.',
+    'Precision': 'When the model says "Forged", how often the receipt really is forged.',
+    'Recall': 'Out of all forged receipts, how many the model caught.',
+    'F1-Score': 'One number that balances Precision and Recall. Higher is better.',
+    'Specificity': 'Out of all authentic receipts, how many the model correctly passed.',
+    'Edited Accuracy': 'How often the model was right when checking authentic receipts and edited ones (a real receipt with a small change, like the amount).',
+    'Generated Accuracy': 'How often the model was right when checking authentic receipts and generated ones (made from scratch with a tool or AI).',
+    'Edited Recall': 'Out of all edited receipts, how many the model caught.',
+    'Generated Recall': 'Out of all generated receipts, how many the model caught.',
+    'Change': 'How much the result went up or down after Messenger compression.',
+    'Accuracy (50%)': 'Accuracy scaled from 0 (worst model) to 1 (best model). Counts for half of the overall score.',
+    'Speed (25%)': 'Speed scaled from 0 (slowest model) to 1 (fastest model). Counts for a quarter of the overall score.',
+    'Memory (25%)': 'Memory use scaled from 0 (most memory) to 1 (least memory). Counts for a quarter of the overall score.',
+    'Overall': 'The final score out of 100: 50% accuracy + 25% speed + 25% memory. Higher is better.',
+    'Confidence': 'How sure the model is about its answer. Closer to 100% means more sure.',
+    'Time': 'How long the check took, in milliseconds (1,000 ms = 1 second).',
+    'Memory': 'How much computer memory the check used.',
+    'Speed': 'Time each model takes to check one receipt, including preparing the image. Lower is faster.',
+    'Memory used': 'How much computer memory each model needs while checking. Lower is better.',
+}
+
+
+def tip(label, key=None, side=''):
+    """A label with a small (?) that shows a plain-English explanation on hover or tap."""
+    text = HELP_TEXT.get(key or label)
+    if not text:
+        return label
+    cls = f'fg-tip fg-tip-{side}' if side else 'fg-tip'
+    return f'{label}<span class="{cls}" tabindex="0" role="note" aria-label="{esc(text)}" data-tip="{esc(text)}">?</span>'
+
+
+def th_row(labels, right_from=None):
+    """Table header row; columns from right_from onward open their tip to the left."""
+    n = len(labels)
+    right_from = n - 2 if right_from is None else right_from
+    cells = ''.join(f'<th>{tip(l, side="r" if i >= right_from else "")}</th>' for i, l in enumerate(labels))
+    return f'<thead><tr>{cells}</tr></thead>'
 
 
 def _fmt_pct_cell(val, sd=None):
-    return f'{val*100:.2f}%<span class="fg-std">&plusmn;{sd*100:.2f}%</span>' if sd is not None else f'{val*100:.2f}%'
+    return f'{val*100:.2f}%'
 
 
 def _hash_bytes(raw):
     return hashlib.sha256(raw).hexdigest()[:16]
 
 
-# --- Exact Original Dark Silk Prism Masthead & Underline Navigation ---
+SCAN_STEPS = [
+    'Checking that it is a GCash receipt',
+    'Looking for signs of editing',
+    'Running Basic CNN (recommended)',
+    'Running MobileNetV2 and ResNet50',
+]
+
+
+def analyze_receipt(img, display_name, kicker, slot, record_name, thumb_w=260):
+    """Validate, run ELA + heatmap, then run all three models with a live progress card."""
+    tu = _pil_to_data_uri(img, thumb_w, quality=75)
+    stgs = [[SCAN_STEPS[0], 'active', '']] + [[s, 'pending', ''] for s in SCAN_STEPS[1:]]
+
+    def show():
+        slot.markdown(_render_live_scanner_html(tu, display_name, kicker, stgs), unsafe_allow_html=True)
+
+    show()
+    t1 = time.perf_counter(); vr = validate_receipt_input(img); d1 = (time.perf_counter() - t1) * 1000.0
+    if not vr.get('is_valid', False):
+        return {'is_valid': False, 'validation': vr}
+    stgs[0] = [SCAN_STEPS[0], 'done', f'{d1:.0f} ms']; stgs[1][1] = 'active'; show()
+    t2 = time.perf_counter(); ela = compute_ela(img); ht, ov, em = compute_forensic_heatmap(img, ela); d2 = (time.perf_counter() - t2) * 1000.0
+    stgs[1] = [SCAN_STEPS[1], 'done', f'{d2:.0f} ms']; stgs[2][1] = 'active'; show()
+    others = []
+
+    def _on_stage(mn, lm, _v):
+        if mn == 'Basic CNN':
+            stgs[2] = [SCAN_STEPS[2], 'done', f'{lm:.0f} ms']
+            stgs[3][1] = 'active'
+        else:
+            others.append(lm)
+            stgs[3] = [SCAN_STEPS[3], 'done' if len(others) >= 2 else 'active', f'{sum(others):.0f} ms']
+        show()
+
+    res = run_universal_inference(img, load_all_models(), on_stage=_on_stage)
+    _append_valid_benchmark_records(record_name, res)
+    return {'is_valid': True, 'validation': vr, 'results': res, 'ela_img': ela, 'heat_img': ht, 'overlay': ov, 'ela_metrics': em}
+
+
+def section_heading(text, top=24):
+    render_html(f'<div class="fg-subhead-kicker" style="margin-top:{top}px;">{text}</div>')
+
+
+# --- Header & Navigation ---
 _bokeh_html = '<div class="fg-bokeh-field" aria-hidden="true">' + ''.join(f'<span class="fg-bokeh-orb fg-bokeh-{i}"></span>' for i in range(1, 9)) + '</div>'
 _brand_inner = f'<img class="fg-brand-logo-img" src="data:image/png;base64,{_BRAND_LOGO_B64}" alt="ForgeGuard logo" width="68" height="68"/>' if _BRAND_LOGO_B64 else ''
 render_html(
@@ -762,19 +934,25 @@ render_html(
     f'</div></div></div></div>'
 )
 
-page = st.radio(
-    'Select page',
-    ['Classify a Receipt', 'Model Comparison', 'Guide & FAQ'],
-    horizontal=True,
-    label_visibility='collapsed',
-    key='fg_top_nav',
-)
+PAGES = ['Check a Receipt', 'How to Use', 'Model Comparison', 'FAQ']
+# Tabs switch instantly in the browser (no page rerun), unlike a radio button nav.
+with st.container(key='fg-main-nav'):
+    _tab_check, _tab_how, _tab_compare, _tab_faq = st.tabs(PAGES, key='fg_nav')
+
+_goto = st.session_state.pop('_fg_goto', None)
+if _goto:
+    _switch_tab_js(_goto)
+
+# Welcome pop-up: shown once per visit, when the site is first opened
+if not st.session_state.get('fg_welcomed'):
+    st.session_state['fg_welcomed'] = True
+    open_welcome_modal()
 
 
 # ==============================================================================
-# PAGE 1: CLASSIFY A RECEIPT (Exact Original Dark Silk Layout + Upgrades)
+# PAGE 1: CHECK A RECEIPT
 # ==============================================================================
-if page == 'Classify a Receipt':
+with _tab_check:
     st.session_state.setdefault('uploader_version', 0)
     st.session_state.setdefault('active_sample', None)
 
@@ -782,55 +960,50 @@ if page == 'Classify a Receipt':
         upload_col, art_col = st.columns([1.18, 0.82], gap='large')
         with upload_col:
             uploaded_raw = st.file_uploader(
-                'Upload a GCash downloadable transaction receipt',
+                'Upload your GCash receipt',
                 type=['png', 'jpg', 'jpeg', 'webp'],
                 accept_multiple_files=True,
                 key=f"receipt_uploader_{st.session_state['uploader_version']}",
-                help='Drag and drop 1 to 10 downloadable GCash transaction receipts. Screenshots and other wallets are rejected.',
+                help='Add 1 to 10 receipts saved with the GCash Download button. Screenshots are not accepted.',
             )
-            render_html('<div class="fg-scope-note">Downloadable GCash receipts only &bull; Up to 10 receipts per batch</div>')
+            render_html('<div class="fg-scope-note">Use receipts saved with the GCash <strong>Download</strong> button &bull; Up to 10 at a time</div>')
         with art_col:
             render_html('<div class="fg-forensic-art" aria-hidden="true"></div>')
 
     with st.container(key='fg-benchmark-samples'):
-        render_html('<div class="fg-sample-heading"><span>Or evaluate benchmark sample</span><span class="fg-sample-count">3 reference receipts</span></div>')
+        render_html('<div class="fg-sample-heading"><span>No receipt? Try a sample</span><span class="fg-sample-count">3 samples</span></div>')
         sc = st.columns(3, gap='small')
-        with sc[0]:
-            if st.button('Authentic Receipt', key='fg-sample-authentic', use_container_width=True, help='Load authentic GCash transaction receipt sample'):
-                st.session_state['active_sample'] = 'authentic'
-                st.session_state['uploader_version'] += 1
-                st.rerun()
-        with sc[1]:
-            if st.button('Edited Receipt', key='fg-sample-edited', use_container_width=True, help='Load digitally edited receipt sample (Amount Alteration)'):
-                st.session_state['active_sample'] = 'edited'
-                st.session_state['uploader_version'] += 1
-                st.rerun()
-        with sc[2]:
-            if st.button('Generated Receipt', key='fg-sample-generated', use_container_width=True, help='Load AI-generated forged receipt sample'):
-                st.session_state['active_sample'] = 'generated'
-                st.session_state['uploader_version'] += 1
-                st.rerun()
+        for col, (skey, slabel, shelp) in zip(sc, [
+            ('authentic', 'Authentic Receipt', 'A real GCash receipt'),
+            ('edited', 'Edited Receipt', 'A real receipt with the amount changed'),
+            ('generated', 'AI-Generated Receipt', 'A forged receipt made with AI'),
+        ]):
+            with col:
+                if st.button(slabel, key=f'fg-sample-{skey}', use_container_width=True, help=shelp):
+                    st.session_state['active_sample'] = skey
+                    st.session_state['uploader_version'] += 1
+                    st.rerun()
 
     uploaded_files = list(uploaded_raw) if uploaded_raw else []
     model_info = get_model_info()
 
     if len(uploaded_files) > MAX_BATCH_SIZE:
-        render_html(f'<div class="fg-cap-warning" role="alert"><strong>Batch Limit Enforced (Max 10):</strong> Selected {len(uploaded_files)} files; processing the first <strong>{MAX_BATCH_SIZE}</strong> receipts and skipping {len(uploaded_files)-MAX_BATCH_SIZE}.</div>')
+        render_html(f'<div class="fg-cap-warning" role="alert"><strong>Only {MAX_BATCH_SIZE} receipts at a time.</strong> You added {len(uploaded_files)}, so the first {MAX_BATCH_SIZE} will be checked and the rest skipped.</div>')
         uploaded_files = uploaded_files[:MAX_BATCH_SIZE]
 
-    # --- BULK UPLOAD (2-10) ---
+    # --- Several receipts (2-10) ---
     if len(uploaded_files) >= 2:
         st.session_state['active_sample'] = None
         b1, b2 = st.columns([0.80, 0.20])
         with b1:
-            render_html(f'<div class="fg-sample-banner fg-sample-banner-upload"><span><strong>Active Batch Upload:</strong> {len(uploaded_files)} receipt files queued (cap: {MAX_BATCH_SIZE})</span></div>')
+            render_html(f'<div class="fg-sample-banner fg-sample-banner-upload"><span><strong>Checking {len(uploaded_files)} receipts</strong></span></div>')
         with b2:
-            if st.button('Clear Batch', key='fg_clear_batch', use_container_width=True):
+            if st.button('Clear All', key='fg_clear_batch', use_container_width=True):
                 st.session_state['uploader_version'] += 1
                 st.rerun()
 
         scan_slot = st.empty()
-        prog = st.progress(0, text='Screening batch...')
+        prog = st.progress(0, text='Checking receipts...')
         batch_items, batch_pdf_rows = [], []
         c_auth = c_forged = c_inv = 0
         try:
@@ -840,7 +1013,7 @@ if page == 'Classify a Receipt':
                     raw = uf.getvalue()
                     img = Image.open(io.BytesIO(raw)).convert('RGB')
                 except Exception as exc:
-                    ve = {'is_valid': False, 'reason': f'Decode error: {exc}', 'checks': {'passed': {'decode': False}}}
+                    ve = {'is_valid': False, 'reason': f'Could not open image: {exc}', 'checks': {'passed': {'decode': False}}}
                     batch_items.append({'name': uf.name, 'image': None, 'analysis': {'is_valid': False, 'validation': ve}})
                     batch_pdf_rows.append({'filename': uf.name, 'status': 'Invalid', 'is_valid': False, 'verdict': 'Rejected', 'confidence': None, 'latency_ms': None, 'reason': ve['reason']})
                     c_inv += 1
@@ -849,32 +1022,7 @@ if page == 'Classify a Receipt':
                 if ck in st.session_state.get('_receipt_cache', {}):
                     analysis = st.session_state['_receipt_cache'][ck]
                 else:
-                    tu = _pil_to_data_uri(img, 240, quality=72)
-                    stgs = [['Checking GCash receipt format', 'active', ''], ['Scanning pixels for hidden edits', 'pending', ''], ['Running Basic CNN (Recommended)', 'pending', ''], ['Running MobileNetV2 & ResNet50', 'pending', '']]
-                    scan_slot.markdown(_render_live_scanner_html(tu, uf.name, f'Batch {idx+1} of {len(uploaded_files)}', stgs), unsafe_allow_html=True)
-                    t1 = time.perf_counter(); vr = validate_receipt_input(img); d1 = (time.perf_counter() - t1) * 1000.0
-                    if not vr.get('is_valid', False):
-                        analysis = {'is_valid': False, 'validation': vr}
-                    else:
-                        stgs[0] = ['Checking GCash receipt format', 'done', f'{d1:.0f} ms']
-                        stgs[1] = ['Scanning pixels for hidden edits', 'active', '']
-                        scan_slot.markdown(_render_live_scanner_html(tu, uf.name, f'Batch {idx+1} of {len(uploaded_files)}', stgs), unsafe_allow_html=True)
-                        t2 = time.perf_counter(); ela = compute_ela(img); ht, ov, em = compute_forensic_heatmap(img, ela); d2 = (time.perf_counter() - t2) * 1000.0
-                        stgs[1] = ['Scanning pixels for hidden edits', 'done', f'{d2:.0f} ms']
-                        stgs[2] = ['Running Basic CNN (Recommended)', 'active', '']
-                        scan_slot.markdown(_render_live_scanner_html(tu, uf.name, f'Batch {idx+1} of {len(uploaded_files)}', stgs), unsafe_allow_html=True)
-                        ot = []
-                        def _on_bs(mn, lm, _v):
-                            if mn == 'Basic CNN':
-                                stgs[2] = ['Running Basic CNN (Recommended)', 'done', f'{lm:.0f} ms']
-                                stgs[3] = ['Running MobileNetV2 & ResNet50', 'active', '']
-                            else:
-                                ot.append(lm)
-                                stgs[3] = ['Running MobileNetV2 & ResNet50', 'done' if len(ot) >= 2 else 'active', f'{sum(ot):.0f} ms']
-                            scan_slot.markdown(_render_live_scanner_html(tu, uf.name, f'Batch {idx+1} of {len(uploaded_files)}', stgs), unsafe_allow_html=True)
-                        res = run_universal_inference(img, load_all_models(), on_stage=_on_bs)
-                        _append_valid_benchmark_records(uf.name, res)
-                        analysis = {'is_valid': True, 'validation': vr, 'results': res, 'ela_img': ela, 'heat_img': ht, 'overlay': ov, 'ela_metrics': em}
+                    analysis = analyze_receipt(img, uf.name, f'Receipt {idx + 1} of {len(uploaded_files)}', scan_slot, uf.name, thumb_w=240)
                     st.session_state.setdefault('_receipt_cache', {})[ck] = analysis
                 batch_items.append({'name': uf.name, 'image': img, 'analysis': analysis})
                 if not analysis['is_valid']:
@@ -890,41 +1038,41 @@ if page == 'Classify a Receipt':
 
         render_html(
             f'<div class="fg-batch-kpis">'
-            f'<div class="fg-kpi-card fg-kpi-total"><div class="fg-kpi-label">Batch Total</div><div class="fg-kpi-val">{len(batch_items)}</div><div class="fg-kpi-sub">Max 10 / batch</div></div>'
-            f'<div class="fg-kpi-card fg-kpi-authentic"><div class="fg-kpi-label">Authentic</div><div class="fg-kpi-val">{c_auth}</div><div class="fg-kpi-sub">Basic CNN verdict</div></div>'
-            f'<div class="fg-kpi-card fg-kpi-forged"><div class="fg-kpi-label">Forged</div><div class="fg-kpi-val">{c_forged}</div><div class="fg-kpi-sub">Basic CNN verdict</div></div>'
-            f'<div class="fg-kpi-card fg-kpi-invalid"><div class="fg-kpi-label">Rejected</div><div class="fg-kpi-val">{c_inv}</div><div class="fg-kpi-sub">CNNs suppressed</div></div></div>'
+            f'<div class="fg-kpi-card fg-kpi-total"><div class="fg-kpi-label">Checked</div><div class="fg-kpi-val">{len(batch_items)}</div><div class="fg-kpi-sub">receipts</div></div>'
+            f'<div class="fg-kpi-card fg-kpi-authentic"><div class="fg-kpi-label">Authentic</div><div class="fg-kpi-val">{c_auth}</div><div class="fg-kpi-sub">look real</div></div>'
+            f'<div class="fg-kpi-card fg-kpi-forged"><div class="fg-kpi-label">Forged</div><div class="fg-kpi-val">{c_forged}</div><div class="fg-kpi-sub">signs of editing</div></div>'
+            f'<div class="fg-kpi-card fg-kpi-invalid"><div class="fg-kpi-label">Not accepted</div><div class="fg-kpi-val">{c_inv}</div><div class="fg-kpi-sub">not GCash receipts</div></div></div>'
         )
         rows = ''
         for idx, it in enumerate(batch_items, 1):
             an = it['analysis']
             if not an['is_valid']:
                 rs = esc(humanize_rejection_reason(an['validation'].get('reason', ''), an['validation'].get('checks', {})))
-                rows += f'<tr class="fg-compressed-row"><td class="fg-mono-num">{idx}</td><td class="arch-cell">{esc(it["name"])}</td><td><span class="fg-verdict-pill fg-verdict-pill-invalid">Invalid</span></td><td colspan="3" class="fg-cond-cell" style="white-space:normal;line-height:1.45;">Suppressed &mdash; {rs}</td><td class="fg-mono-num">&mdash;</td></tr>'
+                rows += f'<tr class="fg-compressed-row"><td class="fg-mono-num">{idx}</td><td class="arch-cell">{esc(it["name"])}</td><td><span class="fg-verdict-pill fg-verdict-pill-invalid">Not accepted</span></td><td colspan="3" class="fg-cond-cell" style="white-space:normal;line-height:1.45;">{rs}</td><td class="fg-mono-num">&mdash;</td></tr>'
             else:
                 r = an['results']; b, m, rn = r['Basic CNN'], r['MobileNetV2'], r['ResNet50']
                 vc = lambda x: f'<span class="{"fg-verdict-text-authentic" if x["verdict"]=="Authentic" else "fg-verdict-text-forged"}">{esc(x["verdict"])}</span><span class="fg-std">{x["confidence"]:.1f}%</span>'
-                rows += f'<tr class="fg-standard-row"><td class="fg-mono-num">{idx}</td><td class="arch-cell">{esc(it["name"])}</td><td><span class="fg-verdict-pill fg-verdict-pill-authentic">Valid</span></td><td>{vc(b)}</td><td>{vc(m)}</td><td>{vc(rn)}</td><td class="fg-mono-num">{b["latency_ms"]:.1f} ms</td></tr>'
-        render_html(f'<div class="fg-table-card"><div class="fg-table-card-head"><div><div class="fg-panel-title">Batch Summary Table</div><div class="fg-panel-subtitle">Individual GCash gate check and 3-CNN verdicts</div></div><div class="fg-records-count">{len(batch_items)} File(s)</div></div><div class="fg-table-scroll"><table class="fg-metrics-table"><thead><tr><th>#</th><th>File Name</th><th>Gate</th><th>Basic CNN</th><th>MobileNetV2</th><th>ResNet50</th><th>Latency</th></tr></thead><tbody>{rows}</tbody></table></div></div>')
+                rows += f'<tr class="fg-standard-row"><td class="fg-mono-num">{idx}</td><td class="arch-cell">{esc(it["name"])}</td><td><span class="fg-verdict-pill fg-verdict-pill-authentic">Accepted</span></td><td>{vc(b)}</td><td>{vc(m)}</td><td>{vc(rn)}</td><td class="fg-mono-num">{b["latency_ms"]:.1f} ms</td></tr>'
+        render_html(f'<div class="fg-table-card"><div class="fg-table-card-head"><div><div class="fg-panel-title">Results</div><div class="fg-panel-subtitle">Each receipt was checked by all 3 models</div></div><div class="fg-records-count">{len(batch_items)} file(s)</div></div><div class="fg-table-scroll"><table class="fg-metrics-table"><thead><tr><th>#</th><th>File</th><th>Status</th><th>Basic CNN</th><th>MobileNetV2</th><th>ResNet50</th><th>Time</th></tr></thead><tbody>{rows}</tbody></table></div></div>')
 
         if _core_generate_batch_pdf is not None:
             bp = _core_generate_batch_pdf(batch_pdf_rows)
             bc1, _ = st.columns([0.36, 0.64])
             with bc1:
-                st.download_button('Download Batch Report (PDF)', data=bp, file_name=f"ForgeGuard_Batch_Report_{time.strftime('%Y%m%d_%H%M%S')}.pdf", mime='application/pdf', type='primary', key='fg_dl_batch_pdf', use_container_width=True)
+                st.download_button('Download Results (PDF)', data=bp, file_name=f"ForgeGuard_Batch_Report_{time.strftime('%Y%m%d_%H%M%S')}.pdf", mime='application/pdf', type='primary', key='fg_dl_batch_pdf', use_container_width=True)
 
-        render_html('<div class="fg-subhead-kicker">Per-Receipt Inspection Details</div>')
+        section_heading('Details for each receipt')
         for idx, it in enumerate(batch_items, 1):
             an = it['analysis']
             if not an['is_valid']:
-                with st.expander(f"{idx}. {it['name']} -- INVALID INPUT (Rejected)", expanded=False):
+                with st.expander(f"{idx}. {it['name']} — Not accepted", expanded=False):
                     render_rejection_card(it['name'], an['validation'])
             else:
                 pv, _, pc = compute_consensus(an['results'])
-                with st.expander(f"{idx}. {it['name']} -- {pv.upper()} ({pc:.1f}%)", expanded=False):
+                with st.expander(f"{idx}. {it['name']} — {pv} ({pc:.1f}%)", expanded=False):
                     ec1, ec2 = st.columns([0.42, 0.58], gap='medium')
                     with ec1:
-                        t1, t2, t3 = st.tabs(['Original', 'ELA (90Q/15x)', 'Heatmap'])
+                        t1, t2, t3 = st.tabs(['Original', 'Edit Map (ELA)', 'Heatmap'])
                         with t1: st.image(it['image'], width='stretch')
                         with t2: st.image(an['ela_img'], width='stretch')
                         with t3: st.image(an['overlay'], width='stretch')
@@ -934,7 +1082,7 @@ if page == 'Classify a Receipt':
             _render_benchmark_log_table()
         render_footer('classify_batch')
 
-    # --- SINGLE RECEIPT / BENCHMARK SAMPLE ---
+    # --- One receipt or a sample ---
     else:
         image = source_label = display_name = cache_key = None
         is_sample = False
@@ -945,17 +1093,17 @@ if page == 'Classify a Receipt':
                 raw = uf.getvalue()
                 image = Image.open(io.BytesIO(raw)).convert('RGB')
                 display_name = uf.name
-                source_label = f'Uploaded Receipt: {uf.name}'
+                source_label = uf.name
                 cache_key = f'upload_{_hash_bytes(raw)}_{uf.name}'
             except Exception as e:
-                st.error(f'Error opening uploaded image: {e}')
+                st.error(f'Could not open this image: {e}')
         elif st.session_state.get('active_sample'):
             sk = st.session_state['active_sample']
             sp = get_sample_receipt_path(sk)
             if sp and os.path.isfile(sp):
                 image = Image.open(sp).convert('RGB')
-                sn = {'authentic': 'Authentic Transaction Receipt (authentic_0001.jpg)', 'edited': 'Digitally Edited Receipt (forged_amount_0001.jpg)', 'generated': 'Generated AI Receipt (generated.jpg)'}
-                display_name = source_label = sn.get(sk, 'Benchmark Demo Sample')
+                sn = {'authentic': 'Authentic receipt', 'edited': 'Edited receipt (amount changed)', 'generated': 'AI-generated receipt'}
+                display_name = source_label = sn.get(sk, 'Sample receipt')
                 cache_key = f'sample_{sk}'
                 is_sample = True
 
@@ -963,120 +1111,143 @@ if page == 'Classify a Receipt':
             b1, b2 = st.columns([0.80, 0.20])
             with b1:
                 bcls = 'fg-sample-banner' if is_sample else 'fg-sample-banner fg-sample-banner-upload'
-                blbl = 'Active Benchmark Sample:' if is_sample else 'Active Upload:'
+                blbl = 'Sample:' if is_sample else 'Your receipt:'
                 render_html(f'<div class="{bcls}"><span><strong>{blbl}</strong> {esc(source_label)}</span></div>')
             with b2:
-                if st.button('Clear Sample' if is_sample else 'Clear Upload', key='fg_clear_single', use_container_width=True):
+                if st.button('Clear', key='fg_clear_single', use_container_width=True):
                     st.session_state['active_sample'] = None
                     st.session_state['uploader_version'] += 1
                     st.rerun()
             try:
-                if cache_key in st.session_state.get('_receipt_cache', {}):
-                    an = st.session_state['_receipt_cache'][cache_key]
-                    if not an.get('is_valid', False):
-                        render_rejection_card(display_name, an['validation'])
-                    else:
-                        render_single_valid_view(image, an, model_info)
-                        _render_benchmark_log_table()
-                else:
+                an = st.session_state.get('_receipt_cache', {}).get(cache_key)
+                if an is None:
                     slot = st.empty()
-                    tu = _pil_to_data_uri(image, 260, quality=75)
-                    stgs = [['Checking GCash receipt format', 'active', ''], ['Scanning pixels for hidden edits', 'pending', ''], ['Running Basic CNN (Recommended)', 'pending', ''], ['Running MobileNetV2 & ResNet50', 'pending', '']]
-                    slot.markdown(_render_live_scanner_html(tu, display_name, 'Live Receipt Scan', stgs), unsafe_allow_html=True)
                     try:
-                        t1 = time.perf_counter(); vr = validate_receipt_input(image); d1 = (time.perf_counter() - t1) * 1000.0
-                        if not vr.get('is_valid', False):
-                            st.session_state.setdefault('_receipt_cache', {})[cache_key] = {'is_valid': False, 'validation': vr}
-                            slot.empty()
-                            render_rejection_card(display_name, vr)
-                        else:
-                            stgs[0] = ['Checking GCash receipt format', 'done', f'{d1:.0f} ms']
-                            stgs[1] = ['Scanning pixels for hidden edits', 'active', '']
-                            slot.markdown(_render_live_scanner_html(tu, display_name, 'Live Receipt Scan', stgs), unsafe_allow_html=True)
-                            t2 = time.perf_counter(); ela = compute_ela(image); ht, ov, em = compute_forensic_heatmap(image, ela); d2 = (time.perf_counter() - t2) * 1000.0
-                            stgs[1] = ['Scanning pixels for hidden edits', 'done', f'{d2:.0f} ms']
-                            stgs[2] = ['Running Basic CNN (Recommended)', 'active', '']
-                            slot.markdown(_render_live_scanner_html(tu, display_name, 'Live Receipt Scan', stgs), unsafe_allow_html=True)
-                            ot = []
-                            def _on_s(mn, lm, _v):
-                                if mn == 'Basic CNN':
-                                    stgs[2] = ['Running Basic CNN (Recommended)', 'done', f'{lm:.0f} ms']
-                                    stgs[3] = ['Running MobileNetV2 & ResNet50', 'active', '']
-                                else:
-                                    ot.append(lm)
-                                    stgs[3] = ['Running MobileNetV2 & ResNet50', 'done' if len(ot) >= 2 else 'active', f'{sum(ot):.0f} ms']
-                                slot.markdown(_render_live_scanner_html(tu, display_name, 'Live Receipt Scan', stgs), unsafe_allow_html=True)
-                            res = run_universal_inference(image, load_all_models(), on_stage=_on_s)
-                            _append_valid_benchmark_records(display_name if not is_sample else f"Sample_{st.session_state.get('active_sample')}", res)
-                            an = {'is_valid': True, 'validation': vr, 'results': res, 'ela_img': ela, 'heat_img': ht, 'overlay': ov, 'ela_metrics': em}
-                            st.session_state.setdefault('_receipt_cache', {})[cache_key] = an
-                            slot.empty()
-                            render_single_valid_view(image, an, model_info)
-                            _render_benchmark_log_table()
+                        record_name = f"Sample_{st.session_state.get('active_sample')}" if is_sample else display_name
+                        an = analyze_receipt(image, display_name, 'Checking receipt', slot, record_name)
+                        st.session_state.setdefault('_receipt_cache', {})[cache_key] = an
                     finally:
                         slot.empty()
+                if not an.get('is_valid', False):
+                    render_rejection_card(display_name, an['validation'])
+                else:
+                    render_single_valid_view(image, an, model_info)
+                    _render_benchmark_log_table()
             except Exception as e:
-                st.error(f'Error processing image: {e}')
+                st.error(f'Something went wrong while checking this image: {e}')
             render_footer('classify_active')
         else:
-            # Exact original dark glass ready card
-            render_html(
-                '<div class="fg-ready-card">'
-                '<div class="fg-ready-copyblock">'
-                '<div class="fg-ready-title">Forensic Analysis Engine Ready</div>'
-                '<div class="fg-ready-desc">Upload 1 to 10 downloadable GCash transaction receipts above or select a benchmark sample to execute multi-architecture CNN evaluation.</div>'
-                '</div>'
-                '<div class="fg-spec-row">'
-                '<span class="fg-spec-chip fg-spec-chip-blue"><b>224&times;224</b><small>ELA TARGET</small></span>'
-                '<span class="fg-spec-chip fg-spec-chip-teal"><b>0.50</b><small>THRESHOLD</small></span>'
-                '<span class="fg-spec-chip fg-spec-chip-navy"><b>03</b><small>CNN MODELS</small></span>'
-                '</div></div>'
-            )
             render_footer('classify_idle')
 
 
 # ==============================================================================
-# PAGE 2: MODEL COMPARISON (STRICT SOP 1 -> 2 -> 3 -> 4 -> 5, Dark Silk Prism)
+# PAGE 2: HOW TO USE
 # ==============================================================================
-elif page == 'Model Comparison':
+with _tab_how:
+    gl = f'<div class="fg-guide-brand-mark"><img class="fg-brand-logo-img" src="data:image/png;base64,{_BRAND_LOGO_B64}" alt="ForgeGuard emblem" width="44" height="44"/></div>' if _BRAND_LOGO_B64 else ''
+    render_html(
+        f'<div class="fg-panel"><div class="fg-panel-header"><div class="fg-guide-brand-head">{gl}'
+        f'<div><div class="fg-panel-title">About ForgeGuard</div>'
+        f'<div class="fg-panel-subtitle">BSCS Thesis &bull; Notre Dame of Midsayap College (CITE)</div></div></div></div>'
+        f'<p class="fg-body-text">Our thesis, <em>Receipt or Deceit</em>, compares three CNN models &mdash; <strong>Basic CNN</strong>, '
+        f'<strong>MobileNetV2</strong> and <strong>ResNet50</strong> &mdash; to find which one detects forged GCash receipts most accurately, '
+        f'quickly and with the least memory. ForgeGuard is the system we built to test them. The best model, Basic CNN, '
+        f'also runs offline in the ForgeGuard Android app.</p></div>'
+    )
+
+    section_heading('How to use ForgeGuard')
+    render_html(
+        '<div class="fg-panel">'
+        '<div class="fg-how-grid">'
+        '<div class="fg-how-step"><div class="fg-how-step-title fg-how-ela">1. Save the receipt</div><div>In the GCash app, open the transaction and tap <strong>Download</strong>. Screenshots will not work.</div></div>'
+        '<div class="fg-how-step"><div class="fg-how-step-title fg-how-heat">2. Upload it</div><div>Go to <strong>Check a Receipt</strong> and add 1 to 10 saved receipts, or try a sample.</div></div>'
+        '<div class="fg-how-step"><div class="fg-how-step-title fg-how-cnn">3. Read the result</div><div>You get <strong>Authentic</strong> or <strong>Forged</strong>, a confidence score, and a heatmap of suspicious areas.</div></div>'
+        '</div>'
+        '</div>'
+    )
+
+    section_heading('How a receipt is checked')
+    render_html(
+        '<div class="fg-panel"><div class="fg-how-grid">'
+        '<div class="fg-how-step"><div class="fg-how-step-title fg-how-ela">1. Find hidden edits (ELA)</div><div>Error Level Analysis saves the receipt again at a slightly lower quality. Edited parts react differently from the rest, so they show up as bright spots.</div></div>'
+        '<div class="fg-how-step"><div class="fg-how-step-title fg-how-heat">2. Mark them on a heatmap</div><div>The bright spots are colored over your receipt. Warm orange-red areas are the most likely to have been changed.</div></div>'
+        '<div class="fg-how-step"><div class="fg-how-step-title fg-how-cnn">3. Let the AI decide</div><div>The three CNN models study the result. A score of 50% or more means <strong>Forged</strong>; below that means <strong>Authentic</strong>.</div></div>'
+        '</div></div>'
+    )
+
+    section_heading('How to read your result')
+    render_html(
+        '<div class="fg-meaning-grid">'
+        '<div class="fg-meaning-card"><div class="fg-meaning-title" style="color:#34D399;">Authentic</div>No signs of editing were found. The receipt looks like an original GCash receipt.</div>'
+        '<div class="fg-meaning-card"><div class="fg-meaning-title" style="color:#FB7185;">Forged</div>Signs of editing were found. Confirm the payment in your GCash app before accepting it.</div>'
+        '<div class="fg-meaning-card"><div class="fg-meaning-title" style="color:#7DD3FC;">Confidence score</div>How sure the model is, from 50% to 100%. Close to 100% means very sure. Close to 50% means unsure, so double-check the receipt.</div>'
+        '<div class="fg-meaning-card"><div class="fg-meaning-title" style="color:#A78BFA;">Models agree</div>The main result comes from Basic CNN, the best model in our tests. &ldquo;3 of 3 models agree&rdquo; means all three gave the same answer.</div>'
+        '</div>'
+    )
+
+    section_heading('Good to know')
+    render_html(
+        '<div class="fg-meaning-grid">'
+        '<div class="fg-meaning-card"><div class="fg-meaning-title" style="color:#34D399;">Accepted</div>Downloadable GCash receipts saved with the Download button (PNG, JPG, JPEG or WEBP), up to 10 at a time. Copies sent through Messenger are fine.</div>'
+        '<div class="fg-meaning-card"><div class="fg-meaning-title" style="color:#FB7185;">Not accepted</div>Screenshots, cropped images, photos of a screen, other banks or e-wallets, and non-receipts. These get no result and are not saved.</div>'
+        '<div class="fg-meaning-card"><div class="fg-meaning-title" style="color:#FBBF24;">What &ldquo;Forged&rdquo; means</div>Any GCash receipt image that is not authentic: either digitally edited (for example, a changed amount or name) or generated by a program or AI to look like real proof of payment.</div>'
+        '<div class="fg-meaning-card"><div class="fg-meaning-title" style="color:#7DD3FC;">Authentic or Forged only</div>The models give one of two answers. They do not say how a forged receipt was made (edited or generated).</div>'
+        '<div class="fg-meaning-card"><div class="fg-meaning-title" style="color:#F472B6;">Image only</div>ForgeGuard cannot see GCash or bank records, so it cannot confirm that money was sent. Always check your GCash app.</div>'
+        '<div class="fg-meaning-card"><div class="fg-meaning-title" style="color:#94A3B8;">Your privacy</div>Your images are not stored. See the Terms and Conditions and the Data Privacy Notice (RA 10173) below.</div>'
+        '</div>'
+    )
+    render_footer('how')
+
+
+# ==============================================================================
+# PAGE 3: MODEL COMPARISON (SOP 1 -> 5)
+# ==============================================================================
+with _tab_compare:
     metrics = load_evaluation_metrics()
     model_info = get_model_info()
     if not metrics:
-        st.info('Evaluation metrics data not found.')
+        st.info('Test results are not available right now.')
         render_footer('comparison_empty')
     else:
         if st.session_state.pop('_trigger_print_view', False):
             components.html('<script>setTimeout(function(){ window.parent.print(); }, 150);</script>', height=0, width=0)
 
-        sop_pdf = _core_generate_sop_pdf(metrics, model_info) if _core_generate_sop_pdf else None
-        sop_csv = _core_generate_sop_csv(metrics) if _core_generate_sop_csv else ''
+        sop_pdf, sop_csv = build_sop_reports()
+        b_std, m_std, r_std = metrics.get('Basic_CNN', {}), metrics.get('MobileNetV2', {}), metrics.get('ResNet50', {})
+        bc = metrics.get('Basic_CNN_Compressed', {})
 
         with st.container(key='fg-export-bar'):
             ec0, ec1, ec2, ec3 = st.columns([1.45, 0.85, 0.72, 0.58], gap='small')
             with ec0:
-                render_html('<div class="fg-export-title">Empirical Benchmark Report (SOP 1 &ndash; SOP 5)</div><div class="fg-export-sub">5-seed evaluation across 225 balanced test receipts per condition</div>')
+                render_html('<div class="fg-export-title">Model Comparison</div><div class="fg-export-sub">Average of 5 test runs on 225 receipts</div>')
             with ec1:
                 if sop_pdf:
-                    st.download_button('Download SOP Report (PDF)', data=sop_pdf, file_name='ForgeGuard_SOP_Comparison_Report.pdf', mime='application/pdf', type='primary', key='fg_dl_sop_pdf', use_container_width=True)
+                    st.download_button('Download PDF Report', data=sop_pdf, file_name='ForgeGuard_SOP_Comparison_Report.pdf', mime='application/pdf', type='primary', key='fg_dl_sop_pdf', use_container_width=True)
             with ec2:
-                st.download_button('Download Metrics (CSV)', data=sop_csv.encode('utf-8'), file_name='ForgeGuard_SOP_Metrics.csv', mime='text/csv', key='fg_dl_sop_csv', use_container_width=True)
+                st.download_button('Raw Results (CSV)', data=sop_csv.encode('utf-8'), file_name='ForgeGuard_SOP_Metrics.csv', mime='text/csv', key='fg_dl_sop_csv', use_container_width=True)
             with ec3:
-                if st.button('Print View', key='fg_print_view_btn', use_container_width=True):
+                if st.button('Print Report', key='fg_print_view_btn', use_container_width=True):
                     st.session_state['_trigger_print_view'] = True
                     st.rerun()
 
         render_html(
             '<nav class="fg-sop-nav">'
-            '<a class="fg-sop-pill" href="#sop-1"><span class="fg-sop-pill-num">SOP 1</span><span class="fg-sop-pill-label">Detection &amp; Matrix</span></a>'
+            '<a class="fg-sop-pill" href="#sop-1"><span class="fg-sop-pill-num">SOP 1</span><span class="fg-sop-pill-label">Accuracy</span></a>'
             '<a class="fg-sop-pill" href="#sop-2"><span class="fg-sop-pill-num">SOP 2</span><span class="fg-sop-pill-label">Edited vs. Generated</span></a>'
-            '<a class="fg-sop-pill" href="#sop-3"><span class="fg-sop-pill-num">SOP 3</span><span class="fg-sop-pill-label">Latency &amp; Memory</span></a>'
-            '<a class="fg-sop-pill" href="#sop-4"><span class="fg-sop-pill-num">SOP 4</span><span class="fg-sop-pill-label">Compression Delta</span></a>'
-            '<a class="fg-sop-pill" href="#sop-5"><span class="fg-sop-pill-num">SOP 5</span><span class="fg-sop-pill-label">Composite &amp; Verdict</span></a>'
+            '<a class="fg-sop-pill" href="#sop-3"><span class="fg-sop-pill-num">SOP 3</span><span class="fg-sop-pill-label">Speed &amp; Memory</span></a>'
+            '<a class="fg-sop-pill" href="#sop-4"><span class="fg-sop-pill-num">SOP 4</span><span class="fg-sop-pill-label">Compression</span></a>'
+            '<a class="fg-sop-pill" href="#sop-5"><span class="fg-sop-pill-num">SOP 5</span><span class="fg-sop-pill-label">Score &amp; Verdict</span></a>'
             '</nav>'
         )
 
+        def sop_header(num, title, desc):
+            render_html(f'<div class="fg-sop-header" id="sop-{num}"><span class="fg-sop-badge">SOP {num}</span><div><div class="fg-sop-title">{title}</div><div class="fg-sop-desc">{desc}</div></div></div>')
+
+        def per_condition(mn):
+            return [('Standard', mn.replace(' ', '_'), 'fg-standard-row fg-model-start'), ('Compressed', mn.replace(' ', '_') + '_Compressed', 'fg-compressed-row')]
+
         # SOP 1
-        render_html('<div class="fg-sop-header" id="sop-1"><span class="fg-sop-badge">SOP 1</span><div><div class="fg-sop-title">Classification Performance &amp; Confusion Matrix</div><div class="fg-sop-desc">Accuracy, Precision, Recall, F1-Score, and Authentic Specificity (5-seed mean &plusmn; SD)</div></div></div><div class="fg-plain-explainer"><strong>What this answers:</strong> How accurately each model separates Authentic receipts from Forged ones without false alarms.</div>')
+        sop_header(1, 'How accurate is each model?', 'Standard = original receipts &bull; Compressed = the same receipts after being sent through Messenger')
         s1r = ''.join(
             f'<tr class="fg-benchmark-row {rc}"><td class="arch-cell">{mn}</td><td class="fg-cond-cell">{cl}</td>'
             f'<td class="fg-mono-num">{_fmt_pct_cell(metrics.get(k,{}).get("accuracy",0), metrics.get(k,{}).get("accuracy_std",0))}</td>'
@@ -1084,52 +1255,58 @@ elif page == 'Model Comparison':
             f'<td class="fg-mono-num">{_fmt_pct_cell(metrics.get(k,{}).get("recall",0), metrics.get(k,{}).get("recall_std",0))}</td>'
             f'<td class="fg-mono-num">{_fmt_pct_cell(metrics.get(k,{}).get("f1_score",0), metrics.get(k,{}).get("f1_std",0))}</td>'
             f'<td class="fg-mono-num">{_fmt_pct_cell(metrics.get(k,{}).get("authentic_specificity",0), metrics.get(k,{}).get("authentic_specificity_std",0))}</td></tr>'
-            for mn in MODEL_ORDER for cl, k, rc in [('Standard', mn.replace(' ','_'), 'fg-standard-row fg-model-start'), ('Compressed', mn.replace(' ','_')+'_Compressed', 'fg-compressed-row')]
+            for mn in MODEL_ORDER for cl, k, rc in per_condition(mn)
         )
-        render_html(f'<div class="fg-table-card"><div class="fg-table-scroll"><table class="fg-metrics-table"><thead><tr><th>Architecture</th><th>Condition</th><th>Accuracy</th><th>Precision</th><th>Recall (Forged)</th><th>F1-Score</th><th>Specificity</th></tr></thead><tbody>{s1r}</tbody></table></div></div>')
+        render_html(
+            f'<div class="fg-table-card"><div class="fg-table-scroll"><table class="fg-metrics-table">{th_row(["Model", "Images", "Accuracy", "Precision", "Recall", "F1-Score", "Specificity"])}<tbody>{s1r}</tbody></table></div>'
+            f'<div class="fg-table-note">Not sure what a word means? Point at or tap the <span class="fg-tip fg-tip-inline">?</span> next to it.</div></div>'
+        )
 
         cm1, cm2 = st.columns(2)
-        with cm1: sel_m = st.selectbox('Select Architecture', MODEL_ORDER, key='cm_arch')
-        with cm2: sel_c = st.selectbox('Select Condition', ['Standard (High-Resolution)', 'Compressed (Messenger / Social Media)'], key='cm_cond')
+        with cm1: sel_m = st.selectbox('Model', MODEL_ORDER, key='cm_arch')
+        with cm2: sel_c = st.selectbox('Images', ['Standard', 'Compressed (sent via Messenger)'], key='cm_cond')
         ic = 'Compressed' in sel_c
         tm = metrics.get(f"{sel_m.replace(' ','_')}_Compressed" if ic else sel_m.replace(' ','_'), {})
         cm = tm.get('confusion', {'tn': 0, 'fp': 0, 'fn': 0, 'tp': 0})
         tn, fp, fn, tp = int(cm.get('tn', 0)), int(cm.get('fp', 0)), int(cm.get('fn', 0)), int(cm.get('tp', 0))
         note = (
-            f"<b>Key Takeaway:</b> {esc(sel_m)} collapsed to predicting Authentic for all test receipts ({tn}/{tn+fp} verified, 0 false alarms, {fn}/{tp+fn} Forged missed; {tm.get('accuracy',0)*100:.2f}% accuracy)."
+            f"<b>In short:</b> {esc(sel_m)} called every receipt Authentic, so it missed all {fn} forged receipts ({tm.get('accuracy',0)*100:.2f}% accuracy)."
             if (tp == 0 and fp == 0 and fn > 0)
-            else f"<b>Key Takeaway:</b> {esc(sel_m)} verified {tn}/{tn+fp} Authentic receipts ({fp} false alarm(s)) and caught {tp}/{tp+fn} Forged receipts ({tm.get('recall',0)*100:.1f}% recall, {tm.get('accuracy',0)*100:.2f}% accuracy)."
+            else f"<b>In short:</b> {esc(sel_m)} passed {tn} of {tn+fp} authentic receipts and caught {tp} of {tp+fn} forged ones ({tm.get('accuracy',0)*100:.2f}% accuracy)."
         )
         zc = lambda v, gc: ('fg-cm-cell-zero', 'fg-cm-num-zero', 'fg-cm-tag-zero') if v == 0 else gc
         fpc, fpn, fpt = zc(fp, ('fg-cm-cell-bad', 'fg-cm-num-bad', 'fg-cm-tag-bad'))
         fnc, fnn, fnt = zc(fn, ('fg-cm-cell-bad', 'fg-cm-num-bad', 'fg-cm-tag-bad'))
         tpc, tpn, tpt = zc(tp, ('fg-cm-cell-good', 'fg-cm-num-good', 'fg-cm-tag-good'))
         render_html(
-            f'<div class="fg-panel" style="margin-top:12px;"><div class="fg-panel-header"><div><div class="fg-panel-title">{esc(sel_m)} Confusion Matrix ({"Compressed" if ic else "Standard"})</div><div class="fg-panel-subtitle">Tested on {tn+fp+tp+fn} receipts: {tn+fp} Authentic and {tp+fn} Forged</div></div><div class="fg-threshold-pill">Decision Threshold: 0.50</div></div>'
-            f'<table class="fg-cm-table"><thead><tr><th></th><th class="fg-cm-th">Predicted Authentic</th><th class="fg-cm-th">Predicted Forged</th></tr></thead><tbody>'
-            f'<tr><td class="fg-cm-row-label">Actual Authentic</td><td class="fg-cm-cell-good"><div class="fg-cm-num-good">{tn}</div><div class="fg-cm-tag-good">True Negative (TN)</div><div class="fg-cm-desc">Authentic verified</div></td><td class="{fpc}"><div class="{fpn}">{fp}</div><div class="{fpt}">False Positive (FP)</div><div class="fg-cm-desc">Authentic flagged as Forged</div></td></tr>'
-            f'<tr><td class="fg-cm-row-label">Actual Forged</td><td class="{fnc}"><div class="{fnn}">{fn}</div><div class="{fnt}">False Negative (FN)</div><div class="fg-cm-desc">Forged receipt missed</div></td><td class="{tpc}"><div class="{tpn}">{tp}</div><div class="{tpt}">True Positive (TP)</div><div class="fg-cm-desc">Forged receipt caught</div></td></tr>'
+            f'<div class="fg-panel" style="margin-top:12px;"><div class="fg-panel-header"><div><div class="fg-panel-title">Confusion Matrix: {esc(sel_m)} ({"Compressed" if ic else "Standard"})</div><div class="fg-panel-subtitle">Right and wrong answers on {tn+fp+tp+fn} test receipts ({tn+fp} authentic, {tp+fn} forged)</div></div></div>'
+            f'<table class="fg-cm-table"><thead><tr><th></th><th class="fg-cm-th">Model said Authentic</th><th class="fg-cm-th">Model said Forged</th></tr></thead><tbody>'
+            f'<tr><td class="fg-cm-row-label">Actually Authentic</td><td class="fg-cm-cell-good"><div class="fg-cm-num-good">{tn}</div><div class="fg-cm-tag-good">True Negative</div><div class="fg-cm-desc">Correctly passed</div></td><td class="{fpc}"><div class="{fpn}">{fp}</div><div class="{fpt}">False Positive</div><div class="fg-cm-desc">Wrongly flagged</div></td></tr>'
+            f'<tr><td class="fg-cm-row-label">Actually Forged</td><td class="{fnc}"><div class="{fnn}">{fn}</div><div class="{fnt}">False Negative</div><div class="fg-cm-desc">Missed</div></td><td class="{tpc}"><div class="{tpn}">{tp}</div><div class="{tpt}">True Positive</div><div class="fg-cm-desc">Correctly caught</div></td></tr>'
             f'</tbody></table><div class="fg-cm-note">{note}</div></div>'
         )
 
         # SOP 2
         sop2 = get_sop2_metrics(metrics)
-        render_html('<div class="fg-sop-header" id="sop-2"><span class="fg-sop-badge">SOP 2</span><div><div class="fg-sop-title">Forgery Subtype Performance: Digitally Edited vs. Programmatically Generated</div><div class="fg-sop-desc">Section 2.8 subtype-specific accuracy and forged-class recall (5-seed mean &plusmn; SD)</div></div></div><div class="fg-plain-explainer"><strong>What this answers:</strong> Whether models detect subtle localized edits (amount/text changes) as reliably as generated forged receipts.</div>')
+        sop_header(2, 'Edited vs. generated receipts', 'Can the models catch small edits (like a changed amount) as well as receipts that were generated from scratch?')
+
         def _s2bars(cn):
             sf = '_Compressed' if cn == 'Compressed' else ''
-            return ''.join(
-                f'<div class="fg-grouped-pair"><div class="fg-grouped-label">{mn}</div>'
-                f'<div class="fg-grouped-line"><span class="fg-grouped-sub">Edited Acc</span><div class="fg-bar-track"><div class="fg-bar-fill fg-fill-cobalt" style="width:{sop2.get(mn.replace(" ","_")+sf,{}).get("edited_accuracy_mean",0)*100:.1f}%;"></div></div><span class="fg-grouped-val">{sop2.get(mn.replace(" ","_")+sf,{}).get("edited_accuracy_mean",0)*100:.2f}%</span></div>'
-                f'<div class="fg-grouped-line"><span class="fg-grouped-sub">Gen. Acc</span><div class="fg-bar-track"><div class="fg-bar-fill fg-fill-indigo" style="width:{sop2.get(mn.replace(" ","_")+sf,{}).get("generated_accuracy_mean",0)*100:.1f}%;"></div></div><span class="fg-grouped-val">{sop2.get(mn.replace(" ","_")+sf,{}).get("generated_accuracy_mean",0)*100:.2f}%</span></div>'
-                f'<div class="fg-grouped-line"><span class="fg-grouped-sub">Edited Rec</span><div class="fg-bar-track"><div class="fg-bar-fill fg-fill-amber" style="width:{sop2.get(mn.replace(" ","_")+sf,{}).get("edited_recall_mean",0)*100:.1f}%;"></div></div><span class="fg-grouped-val">{sop2.get(mn.replace(" ","_")+sf,{}).get("edited_recall_mean",0)*100:.2f}%</span></div>'
-                f'<div class="fg-grouped-line"><span class="fg-grouped-sub">Gen. Rec</span><div class="fg-bar-track"><div class="fg-bar-fill fg-fill-emerald" style="width:{sop2.get(mn.replace(" ","_")+sf,{}).get("generated_recall_mean",0)*100:.1f}%;"></div></div><span class="fg-grouped-val">{sop2.get(mn.replace(" ","_")+sf,{}).get("generated_recall_mean",0)*100:.2f}%</span></div></div>'
-                for mn in MODEL_ORDER
-            )
+            out = ''
+            for mn in MODEL_ORDER:
+                d = sop2.get(mn.replace(' ', '_') + sf, {})
+                out += f'<div class="fg-grouped-pair"><div class="fg-grouped-label">{mn}</div>'
+                for lbl, key, fill in [('Edited Acc', 'edited_accuracy_mean', 'fg-fill-cobalt'), ('Gen. Acc', 'generated_accuracy_mean', 'fg-fill-indigo'), ('Edited Rec', 'edited_recall_mean', 'fg-fill-amber'), ('Gen. Rec', 'generated_recall_mean', 'fg-fill-emerald')]:
+                    v = d.get(key, 0) * 100
+                    out += f'<div class="fg-grouped-line"><span class="fg-grouped-sub">{lbl}</span><div class="fg-bar-track"><div class="fg-bar-fill {fill}" style="width:{v:.1f}%;"></div></div><span class="fg-grouped-val">{v:.2f}%</span></div>'
+                out += '</div>'
+            return out
+
         render_html(
-            f'<div class="fg-chart-card"><div class="fg-panel-header"><div><div class="fg-panel-title">Subtype Accuracy &amp; Forged-Class Recall</div><div class="fg-panel-subtitle">Edited (n=56) vs. Generated (n=57) paired with Authentic controls (n=112)</div></div>'
-            f'<div class="fg-chart-legend"><span class="fg-legend-item"><span class="fg-legend-swatch" style="background:#60A5FA;"></span>Edited Acc</span><span class="fg-legend-item"><span class="fg-legend-swatch" style="background:#A78BFA;"></span>Gen. Acc</span><span class="fg-legend-item"><span class="fg-legend-swatch" style="background:#FBBF24;"></span>Edited Rec</span><span class="fg-legend-item"><span class="fg-legend-swatch" style="background:#34D399;"></span>Gen. Rec</span></div></div>'
-            f'<div class="fg-chart-grid"><div class="fg-chart-subpanel"><div class="fg-chart-title"><span>Standard Condition</span><span class="fg-chart-hint-acc">5-Seed Mean</span></div>{_s2bars("Standard")}</div>'
-            f'<div class="fg-chart-subpanel"><div class="fg-chart-title"><span>Compressed Condition</span><span class="fg-chart-hint-acc">5-Seed Mean</span></div>{_s2bars("Compressed")}</div></div></div>'
+            f'<div class="fg-chart-card"><div class="fg-panel-header"><div><div class="fg-panel-title">Accuracy and Recall by Forgery Type</div><div class="fg-panel-subtitle">Test set: 56 edited, 57 generated and 112 authentic receipts</div></div>'
+            f'<div class="fg-chart-legend"><span class="fg-legend-item"><span class="fg-legend-swatch" style="background:#60A5FA;"></span>Edited Accuracy</span><span class="fg-legend-item"><span class="fg-legend-swatch" style="background:#A78BFA;"></span>Generated Accuracy</span><span class="fg-legend-item"><span class="fg-legend-swatch" style="background:#FBBF24;"></span>Edited Recall</span><span class="fg-legend-item"><span class="fg-legend-swatch" style="background:#34D399;"></span>Generated Recall</span></div></div>'
+            f'<div class="fg-chart-grid"><div class="fg-chart-subpanel"><div class="fg-chart-title"><span>Standard</span><span class="fg-chart-hint-acc">Average of 5 runs</span></div>{_s2bars("Standard")}</div>'
+            f'<div class="fg-chart-subpanel"><div class="fg-chart-title"><span>Compressed</span><span class="fg-chart-hint-acc">Average of 5 runs</span></div>{_s2bars("Compressed")}</div></div></div>'
         )
         s2r = ''.join(
             f'<tr class="fg-benchmark-row {rc}"><td class="arch-cell">{mn}</td><td class="fg-cond-cell">{cl}</td>'
@@ -1137,100 +1314,86 @@ elif page == 'Model Comparison':
             f'<td class="fg-mono-num">{_fmt_pct_cell(sop2.get(k,{}).get("generated_accuracy_mean",0), sop2.get(k,{}).get("generated_accuracy_std",0))}</td>'
             f'<td class="fg-mono-num">{_fmt_pct_cell(sop2.get(k,{}).get("edited_recall_mean",0), sop2.get(k,{}).get("edited_recall_std",0))}</td>'
             f'<td class="fg-mono-num">{_fmt_pct_cell(sop2.get(k,{}).get("generated_recall_mean",0), sop2.get(k,{}).get("generated_recall_std",0))}</td></tr>'
-            for mn in MODEL_ORDER for cl, k, rc in [('Standard', mn.replace(' ','_'), 'fg-standard-row fg-model-start'), ('Compressed', mn.replace(' ','_')+'_Compressed', 'fg-compressed-row')]
+            for mn in MODEL_ORDER for cl, k, rc in per_condition(mn)
         )
-        render_html(f'<div class="fg-table-card"><div class="fg-table-scroll"><table class="fg-metrics-table"><thead><tr><th>Architecture</th><th>Condition</th><th>Edited Accuracy</th><th>Generated Accuracy</th><th>Edited Recall</th><th>Generated Recall</th></tr></thead><tbody>{s2r}</tbody></table></div></div>')
+        render_html(f'<div class="fg-table-card"><div class="fg-table-scroll"><table class="fg-metrics-table">{th_row(["Model", "Images", "Edited Accuracy", "Generated Accuracy", "Edited Recall", "Generated Recall"])}<tbody>{s2r}</tbody></table></div></div>')
 
         # SOP 3
-        b_std, m_std, r_std = metrics.get('Basic_CNN', {}), metrics.get('MobileNetV2', {}), metrics.get('ResNet50', {})
-        min_l = max(min(v for v in [b_std.get('latency_ms', 0), m_std.get('latency_ms', 0), r_std.get('latency_ms', 0)] if v > 0), 0.001)
+        min_l = max(min([v for v in [b_std.get('latency_ms', 0), m_std.get('latency_ms', 0), r_std.get('latency_ms', 0)] if v > 0] or [1.0]), 0.001)
         max_m = max(b_std.get('peak_memory_mb', 0), m_std.get('peak_memory_mb', 0), r_std.get('peak_memory_mb', 0), 1.0)
-        render_html('<div class="fg-sop-header" id="sop-3"><span class="fg-sop-badge">SOP 3</span><div><div class="fg-sop-title">Computational Efficiency: Latency &amp; Peak Memory (H03)</div><div class="fg-sop-desc">End-to-end processing time (ms) and peak RAM (MB) on fixed merchant-grade hardware</div></div></div><div class="fg-plain-explainer"><strong>What this answers:</strong> Which architecture runs fastest and consumes the least memory for everyday deployment.</div>')
-        lb = ''.join(f'<div class="fg-bar-row"><div class="fg-bar-header"><span class="fg-bar-label">{n}</span><span class="fg-bar-val">{d.get("latency_ms",0):.2f} ms <span class="fg-bar-sd">(&plusmn;{d.get("latency_ms_std",0):.2f})</span></span></div><div class="fg-bar-track"><div class="fg-bar-fill {fc}" style="width:{min(100,(min_l/max(d.get("latency_ms",1),0.001))*100):.1f}%;"></div></div></div>' for n, d, fc in [('Basic CNN', b_std, 'fg-fill-emerald'), ('MobileNetV2', m_std, 'fg-fill-teal'), ('ResNet50', r_std, 'fg-fill-crimson')])
-        mb = ''.join(f'<div class="fg-bar-row"><div class="fg-bar-header"><span class="fg-bar-label">{n}</span><span class="fg-bar-val">{d.get("peak_memory_mb",0):.2f} MB <span class="fg-bar-sd">(&plusmn;{d.get("peak_memory_mb_std",0):.2f})</span></span></div><div class="fg-bar-track"><div class="fg-bar-fill fg-fill-cobalt" style="width:{min(100,(d.get("peak_memory_mb",0)/max_m)*100):.1f}%;"></div></div></div>' for n, d in [('Basic CNN', b_std), ('MobileNetV2', m_std), ('ResNet50', r_std)])
-        render_html(f'<div class="fg-chart-card"><div class="fg-chart-grid"><div class="fg-chart-subpanel"><div class="fg-chart-title"><span>Processing Speed (Standard)</span><span class="fg-chart-hint-lat">Fastest = 100%</span></div>{lb}</div><div class="fg-chart-subpanel"><div class="fg-chart-title"><span>Peak Memory Load (Standard)</span><span class="fg-chart-hint-acc">Lower is better</span></div>{mb}</div></div></div>')
+        sop_header(3, 'Speed and memory use', 'How long each model takes per receipt, and how much memory it needs')
+        lb = ''.join(f'<div class="fg-bar-row"><div class="fg-bar-header"><span class="fg-bar-label">{n}</span><span class="fg-bar-val">{d.get("latency_ms",0):.2f} ms</span></div><div class="fg-bar-track"><div class="fg-bar-fill {fc}" style="width:{min(100,(min_l/max(d.get("latency_ms",1),0.001))*100):.1f}%;"></div></div></div>' for n, d, fc in [('Basic CNN', b_std, 'fg-fill-emerald'), ('MobileNetV2', m_std, 'fg-fill-teal'), ('ResNet50', r_std, 'fg-fill-crimson')])
+        mb = ''.join(f'<div class="fg-bar-row"><div class="fg-bar-header"><span class="fg-bar-label">{n}</span><span class="fg-bar-val">{d.get("peak_memory_mb",0):.2f} MB</span></div><div class="fg-bar-track"><div class="fg-bar-fill fg-fill-cobalt" style="width:{min(100,(d.get("peak_memory_mb",0)/max_m)*100):.1f}%;"></div></div></div>' for n, d in [('Basic CNN', b_std), ('MobileNetV2', m_std), ('ResNet50', r_std)])
+        render_html(f'<div class="fg-chart-card"><div class="fg-chart-grid"><div class="fg-chart-subpanel"><div class="fg-chart-title"><span>{tip("Speed (time per receipt)", "Speed")}</span><span class="fg-chart-hint-lat">Longer bar = faster</span></div>{lb}</div><div class="fg-chart-subpanel"><div class="fg-chart-title"><span>{tip("Memory used")}</span><span class="fg-chart-hint-acc">Shorter bar = less memory</span></div>{mb}</div></div></div>')
 
         # SOP 4
-        render_html('<div class="fg-sop-header" id="sop-4"><span class="fg-sop-badge">SOP 4</span><div><div class="fg-sop-title">Compression Robustness: Standard vs. Messenger-Compressed</div><div class="fg-sop-desc">3&times;2 factorial summary evaluating H01, H02, and H04</div></div></div><div class="fg-plain-explainer"><strong>What this answers:</strong> Whether Messenger image compression weakens or improves forgery detection accuracy.</div>')
+        sop_header(4, 'Does compression change the results?', 'Original receipts vs. the same receipts after being sent through Messenger')
         s4b = s4r = ''
         for mn in MODEL_ORDER:
-            bk = mn.replace(' ', '_'); s, c = metrics.get(bk, {}), metrics.get(bk+'_Compressed', {})
-            sa, ca, sf, cf = s.get('accuracy',0)*100, c.get('accuracy',0)*100, s.get('f1_score',0)*100, c.get('f1_score',0)*100
+            bk = mn.replace(' ', '_'); s, c = metrics.get(bk, {}), metrics.get(bk + '_Compressed', {})
+            sa, ca, sf, cf = s.get('accuracy', 0)*100, c.get('accuracy', 0)*100, s.get('f1_score', 0)*100, c.get('f1_score', 0)*100
             da, df = ca - sa, cf - sf; dc = 'fg-delta-pos' if da > 0 else ('fg-delta-neg' if da < 0 else 'fg-delta-zero'); sg = '+' if da > 0 else ''
-            s4b += f'<div class="fg-grouped-pair"><div class="fg-grouped-label">{mn} <span class="{dc}" style="margin-left:6px;">&Delta; {sg}{da:.2f}%</span></div><div class="fg-grouped-line"><span class="fg-grouped-sub">Standard</span><div class="fg-bar-track"><div class="fg-bar-fill fg-fill-cobalt" style="width:{sa:.1f}%;"></div></div><span class="fg-grouped-val">{sa:.2f}%</span></div><div class="fg-grouped-line"><span class="fg-grouped-sub">Compressed</span><div class="fg-bar-track"><div class="fg-bar-fill fg-fill-emerald" style="width:{ca:.1f}%;"></div></div><span class="fg-grouped-val">{ca:.2f}%</span></div></div>'
-            s4r += f'<tr class="fg-benchmark-row fg-standard-row"><td class="arch-cell">{mn}</td><td class="fg-mono-num">{sa:.2f}%</td><td class="fg-mono-num">{ca:.2f}%</td><td><span class="{dc}">{sg}{da:.2f}%</span></td><td class="fg-mono-num">{sf:.2f}%</td><td class="fg-mono-num">{cf:.2f}%</td><td class="fg-mono-num">{"+" if df>0 else ""}{df:.2f}%</td></tr>'
+            s4b += f'<div class="fg-grouped-pair"><div class="fg-grouped-label">{mn} <span class="{dc}" style="margin-left:6px;">{sg}{da:.2f}%</span></div><div class="fg-grouped-line"><span class="fg-grouped-sub">Standard</span><div class="fg-bar-track"><div class="fg-bar-fill fg-fill-cobalt" style="width:{sa:.1f}%;"></div></div><span class="fg-grouped-val">{sa:.2f}%</span></div><div class="fg-grouped-line"><span class="fg-grouped-sub">Compressed</span><div class="fg-bar-track"><div class="fg-bar-fill fg-fill-emerald" style="width:{ca:.1f}%;"></div></div><span class="fg-grouped-val">{ca:.2f}%</span></div></div>'
+            s4r += f'<tr class="fg-benchmark-row fg-standard-row"><td class="arch-cell">{mn}</td><td class="fg-mono-num">{sa:.2f}%</td><td class="fg-mono-num">{ca:.2f}%</td><td><span class="{dc}">{sg}{da:.2f}%</span></td><td class="fg-mono-num">{sf:.2f}%</td><td class="fg-mono-num">{cf:.2f}%</td><td class="fg-mono-num">{"+" if df > 0 else ""}{df:.2f}%</td></tr>'
         render_html(
             f'<div class="fg-chart-card">{s4b}<div class="fg-hypo-grid">'
-            f'<div class="fg-hypo-card"><div class="fg-hypo-tag">H01 &bull; Architecture</div>Basic CNN (94.58%&ndash;96.36%) led MobileNetV2 (82.93%&ndash;89.87%) and ResNet50 (49.78%).</div>'
-            f'<div class="fg-hypo-card"><div class="fg-hypo-tag">H02 &bull; Compression</div>Messenger compression improved ELA separability for Basic CNN (+1.78%) and MobileNetV2 (+6.94%).</div>'
-            f'<div class="fg-hypo-card"><div class="fg-hypo-tag">H04 &bull; Interaction</div>Compact architectures gained under compression while ResNet50 stayed flat at 49.78%.</div></div></div>'
-            f'<div class="fg-table-card"><div class="fg-table-scroll"><table class="fg-metrics-table"><thead><tr><th>Architecture</th><th>Std Acc</th><th>Cmp Acc</th><th>Delta (&Delta;)</th><th>Std F1</th><th>Cmp F1</th><th>&Delta; F1</th></tr></thead><tbody>{s4r}</tbody></table></div></div>'
+            f'<div class="fg-hypo-card"><div class="fg-hypo-tag">H01 &bull; Model choice</div>Basic CNN (94.58%&ndash;96.36%) beat MobileNetV2 (82.93%&ndash;89.87%) and ResNet50 (49.78%).</div>'
+            f'<div class="fg-hypo-card"><div class="fg-hypo-tag">H02 &bull; Compression</div>Messenger compression raised accuracy for Basic CNN (+1.78%) and MobileNetV2 (+6.94%).</div>'
+            f'<div class="fg-hypo-card"><div class="fg-hypo-tag">H04 &bull; Combined effect</div>The smaller models improved with compression, while ResNet50 stayed at 49.78%.</div></div></div>'
+            f'<div class="fg-table-card"><div class="fg-table-scroll"><table class="fg-metrics-table"><thead><tr><th>Model</th><th>Standard Accuracy</th><th>Compressed Accuracy</th><th>{tip("Change")}</th><th>Standard F1</th><th>Compressed F1</th><th>{tip("F1 Change", "Change", "r")}</th></tr></thead><tbody>{s4r}</tbody></table></div></div>'
         )
 
         # SOP 5
-        bc = metrics.get('Basic_CNN_Compressed', {})
-        render_html('<div class="fg-sop-header" id="sop-5"><span class="fg-sop-badge">SOP 5</span><div><div class="fg-sop-title">Weighted Composite Score, Recommended Model &amp; Dataset Composition</div><div class="fg-sop-desc">Composite = 0.50 &times; Norm Accuracy + 0.25 &times; Norm Latency + 0.25 &times; Norm Peak Memory (Section 2.10)</div></div></div><div class="fg-plain-explainer"><strong>What this answers:</strong> Which single model achieves the best overall balance of accuracy, speed, and memory.</div>')
-        render_html(f'<div class="fg-winner-banner"><div><div class="fg-winner-kicker">Recommended Model Verdict</div><div class="fg-winner-title">Basic CNN &mdash; Optimal Balanced Architecture</div><div class="fg-winner-desc">Ranked #1 in both Standard ({b_std.get("accuracy",0)*100:.2f}% accuracy, {b_std.get("latency_ms",0):.2f} ms) and Compressed ({bc.get("accuracy",0)*100:.2f}% accuracy, {bc.get("latency_ms",0):.2f} ms) conditions with zero false positives across all 5 seeds. Deployed inside ForgeGuard Mobile (offline TFLite).</div></div><div class="fg-winner-score-box"><div class="fg-winner-score-num">{b_std.get("composite_score_pct",100.0):.1f}%</div><div class="fg-winner-score-label">Composite Score</div></div></div>')
+        sop_header(5, 'Overall score and verdict', 'Overall = 50% accuracy + 25% speed + 25% memory (each scaled from 0 to 1)')
         s5r = ''.join(
-            f'<tr class="fg-benchmark-row {rc}"><td class="arch-cell">{mn}</td><td class="fg-cond-cell">{cl}</td><td class="fg-mono-num">{metrics.get(k,{}).get("norm_accuracy",0):.4f}</td><td class="fg-mono-num">{metrics.get(k,{}).get("norm_latency",0):.4f}</td><td class="fg-mono-num">{metrics.get(k,{}).get("norm_memory",0):.4f}</td><td class="fg-comp-score">{metrics.get(k,{}).get("composite_score_pct",0):.2f}%</td></tr>'
-            for mn in MODEL_ORDER for cl, k, rc in [('Standard', mn.replace(' ','_'), 'fg-standard-row fg-model-start'), ('Compressed', mn.replace(' ','_')+'_Compressed', 'fg-compressed-row')]
+            f'<tr class="fg-benchmark-row {rc}"><td class="arch-cell">{mn}</td><td class="fg-cond-cell">{cl}</td><td class="fg-mono-num">{metrics.get(k,{}).get("norm_accuracy",0):.2f}</td><td class="fg-mono-num">{metrics.get(k,{}).get("norm_latency",0):.2f}</td><td class="fg-mono-num">{metrics.get(k,{}).get("norm_memory",0):.2f}</td><td class="fg-comp-score">{metrics.get(k,{}).get("composite_score_pct",0):.2f}%</td></tr>'
+            for mn in MODEL_ORDER for cl, k, rc in per_condition(mn)
         )
-        render_html(f'<div class="fg-table-card"><div class="fg-table-scroll"><table class="fg-metrics-table"><thead><tr><th>Architecture</th><th>Condition</th><th>Norm Acc (0.50)</th><th>Norm Lat (0.25)</th><th>Norm Mem (0.25)</th><th>Composite</th></tr></thead><tbody>{s5r}</tbody></table></div></div>')
-
+        render_html(f'<div class="fg-table-card"><div class="fg-table-scroll"><table class="fg-metrics-table">{th_row(["Model", "Images", "Accuracy (50%)", "Speed (25%)", "Memory (25%)", "Overall"])}<tbody>{s5r}</tbody></table></div></div>')
         render_html(
-            '<div class="fg-table-card"><div class="fg-table-card-head"><div><div class="fg-panel-title">Empirical Dataset Composition (Table 1 Alignment)</div><div class="fg-panel-subtitle">1,000 base receipts: 900 experimental (60/15/25) + 100 unseen-tool holdout</div></div></div>'
-            '<div class="fg-table-scroll"><table class="fg-metrics-table"><thead><tr><th>Category</th><th>Subcategory / Scope</th><th>Base</th><th>Train (60%)</th><th>Val (15%)</th><th>Test (25%)</th></tr></thead><tbody>'
-            '<tr class="fg-benchmark-row fg-standard-row"><td class="arch-cell fg-verdict-text-authentic">Authentic</td><td class="fg-cond-cell">Downloadable GCash Receipts</td><td class="fg-mono-num">450</td><td class="fg-mono-num">270</td><td class="fg-mono-num">68</td><td class="fg-mono-num">112</td></tr>'
-            '<tr class="fg-benchmark-row fg-compressed-row"><td class="arch-cell fg-verdict-text-forged">Forged</td><td class="fg-cond-cell">Digitally Edited Receipts</td><td class="fg-mono-num">225</td><td class="fg-mono-num">135</td><td class="fg-mono-num">34</td><td class="fg-mono-num">56</td></tr>'
-            '<tr class="fg-benchmark-row fg-compressed-row"><td class="arch-cell fg-verdict-text-forged">Forged</td><td class="fg-cond-cell">Programmatically &amp; AI-Generated</td><td class="fg-mono-num">225</td><td class="fg-mono-num">135</td><td class="fg-mono-num">33</td><td class="fg-mono-num">57</td></tr>'
-            '<tr class="fg-subtotal-row"><td colspan="2">Experimental Partitions Subtotal</td><td class="fg-comp-score">900</td><td>540</td><td>135</td><td class="fg-comp-score">225</td></tr>'
-            '<tr class="fg-holdout-row"><td colspan="2">Unseen-Tool Holdout Validation Set (Phase 6)</td><td>100</td><td colspan="3">50 Authentic + 50 Forged (blind generalizability)</td></tr>'
-            '<tr class="fg-total-row"><td colspan="2">Total Dataset Corpus (Base Images)</td><td colspan="4">1,000 Base Receipts &bull; Replicated under Messenger Compression (2,000 evaluations)</td></tr>'
+            f'<div class="fg-winner-banner"><div><div class="fg-winner-kicker">SOP 5 Verdict &bull; Recommended Model</div>'
+            f'<div class="fg-winner-title">Basic CNN</div>'
+            f'<div class="fg-winner-desc">Most accurate and fastest on both normal ({b_std.get("accuracy",0)*100:.2f}%) and compressed ({bc.get("accuracy",0)*100:.2f}%) receipts, '
+            f'and it never flagged an authentic receipt as forged. It also runs offline in the ForgeGuard mobile app.</div></div>'
+            f'<div class="fg-winner-score-box"><div class="fg-winner-score-num">{b_std.get("composite_score_pct",100.0):.1f}%</div><div class="fg-winner-score-label">Overall Score</div></div></div>'
+        )
+
+
+        section_heading('Dataset and holdout set')
+        render_html(
+            '<div class="fg-table-card"><div class="fg-table-card-head"><div><div class="fg-panel-title">Receipts Used for Training and Testing</div><div class="fg-panel-subtitle">1,000 receipts: 900 split into training, validation and testing, plus 100 extra for a final test</div></div></div>'
+            '<div class="fg-table-scroll"><table class="fg-metrics-table"><thead><tr><th>Type</th><th>Description</th><th>Total</th><th>Training (60%)</th><th>Validation (15%)</th><th>Testing (25%)</th></tr></thead><tbody>'
+            '<tr class="fg-benchmark-row fg-standard-row"><td class="arch-cell fg-verdict-text-authentic">Authentic</td><td class="fg-cond-cell">GCash receipts (Download button)</td><td class="fg-mono-num">450</td><td class="fg-mono-num">270</td><td class="fg-mono-num">68</td><td class="fg-mono-num">112</td></tr>'
+            '<tr class="fg-benchmark-row fg-compressed-row"><td class="arch-cell fg-verdict-text-forged">Forged</td><td class="fg-cond-cell">Edited receipts</td><td class="fg-mono-num">225</td><td class="fg-mono-num">135</td><td class="fg-mono-num">34</td><td class="fg-mono-num">56</td></tr>'
+            '<tr class="fg-benchmark-row fg-compressed-row"><td class="arch-cell fg-verdict-text-forged">Forged</td><td class="fg-cond-cell">AI and program-generated receipts</td><td class="fg-mono-num">225</td><td class="fg-mono-num">135</td><td class="fg-mono-num">33</td><td class="fg-mono-num">57</td></tr>'
+            '<tr class="fg-subtotal-row"><td colspan="2">Subtotal</td><td class="fg-comp-score">900</td><td>540</td><td>135</td><td class="fg-comp-score">225</td></tr>'
+            '<tr class="fg-holdout-row"><td colspan="2">Holdout set (made with different tools)</td><td>100</td><td colspan="3">50 authentic + 50 forged, never seen during training</td></tr>'
+            '<tr class="fg-total-row"><td colspan="2">Total</td><td colspan="4">1,000 receipts &bull; each also tested after Messenger compression (2,000 tests)</td></tr>'
             '</tbody></table></div></div>'
         )
         render_footer('comparison')
 
 
 # ==============================================================================
-# PAGE 3: GUIDE & FAQ (Native Dark Silk Glass)
+# PAGE 4: FAQ
 # ==============================================================================
-elif page == 'Guide & FAQ':
-    gl = f'<div class="fg-guide-brand-mark"><img class="fg-brand-logo-img" src="data:image/png;base64,{_BRAND_LOGO_B64}" alt="ForgeGuard emblem" width="44" height="44"/></div>' if _BRAND_LOGO_B64 else ''
-    render_html(
-        f'<div class="fg-panel"><div class="fg-panel-header"><div class="fg-guide-brand-head">{gl}'
-        f'<div><div class="fg-panel-title">Research Overview &amp; User Guide</div>'
-        f'<div class="fg-panel-subtitle">Notre Dame of Midsayap College (CITE) &bull; BSCS Thesis Prototype</div></div></div></div>'
-        f'<p style="font-size:13.25px;color:#CBD5E1;line-height:1.65;margin:0 0 12px;">'
-        f'<strong>Receipt or Deceit</strong> evaluates how reliably three CNN architectures (<strong>Basic CNN</strong>, <strong>MobileNetV2</strong>, and <strong>ResNet50</strong>) detect edited and programmatically generated GCash transaction receipts using Error Level Analysis (ELA 90Q / 15.0&times;).</p>'
-        f'<div class="fg-meaning-grid">'
-        f'<div class="fg-meaning-card"><div class="fg-meaning-title" style="color:#34D399;">Accepted Files</div>Official downloadable GCash receipts (PNG, JPG, JPEG, WEBP), 1 to 10 per batch, including Messenger-compressed copies.</div>'
-        f'<div class="fg-meaning-card"><div class="fg-meaning-title" style="color:#FB7185;">Excluded Files</div>Phone screenshots, cropped images, camera photos of screens, other wallets, and non-receipt images.</div>'
-        f'<div class="fg-meaning-card"><div class="fg-meaning-title" style="color:#7DD3FC;">ELA &amp; Heatmap Overlay</div>Re-encoding at Q=90 highlights compression discontinuities around edited digits, names, or reference numbers.</div>'
-        f'<div class="fg-meaning-card"><div class="fg-meaning-title" style="color:#FBBF24;">Image-Only Screening</div>ForgeGuard has zero access to GCash or bank servers. Always confirm payment finality inside the official GCash app.</div>'
-        f'</div></div>'
-    )
-    render_html('<div class="fg-subhead-kicker">Frequently Asked Questions</div>')
+with _tab_faq:
+    section_heading('Frequently Asked Questions', top=4)
     faq_items = [
-        ('How do I save a downloadable GCash receipt?', 'Open the completed transaction in the GCash app and tap the Download icon to save the original receipt image directly to your gallery.'),
-        ('Why are phone screenshots excluded?', 'Screenshots include status bars, battery icons, and variable screen aspect ratios outside the controlled thesis dataset. Use GCash Download instead.'),
-        ('Why are scores suppressed for non-GCash images?', 'The hard validation gate blocks non-GCash uploads before CNN inference so misleading Authentic or Forged verdicts are never displayed or logged.'),
-        ('How many receipts can I upload at once?', 'Up to 10 downloadable GCash receipts per batch. Extra files beyond 10 are skipped with a clear notice.'),
-        ('Which model performed best?', 'Basic CNN ranked #1 (100.0% Composite Score: 94.58% Standard / 96.36% Compressed accuracy, zero false positives) and powers the offline ForgeGuard Mobile app.'),
-        ('Are uploaded images permanently stored?', 'No. Images are processed transiently in your active session. See Data Privacy Notice (RA 10173) for our 1-year post-acceptance research retention & deletion policy.'),
+        ('How do I save a GCash receipt?', 'Open the finished transaction in the GCash app and tap the Download icon. The receipt image is saved to your gallery.'),
+        ('Why are screenshots not accepted?', 'Screenshots include the status bar and differ in size from phone to phone, so they do not match the receipts the models were trained on. Use the Download button instead.'),
+        ('Why did my image get no result?', 'If an image is not a GCash receipt, ForgeGuard stops before the models run. This avoids giving a wrong Authentic or Forged answer.'),
+        ('How do I read the confidence score?', 'It shows how sure the model is, from 50% to 100%. Close to 100% means very sure. Close to 50% means unsure, so double-check the receipt.'),
+        ('What does "Forged" mean?', 'Any GCash receipt image that is not authentic: either digitally edited (like a changed amount) or generated by a program or AI to look like real proof of payment.'),
+        ('How many receipts can I check at once?', 'Up to 10. If you add more, only the first 10 are checked.'),
+        ('Which model is the best?', 'Basic CNN. It scored 94.58% accuracy on normal receipts and 96.36% on compressed ones, never flagged an authentic receipt, and powers the offline mobile app.'),
+        ('Is my receipt stored?', 'No. Your image is only used while you are on the site. See the Data Privacy Notice below for details.'),
+        ('Does ForgeGuard check if the money was really sent?', 'No. It only looks at the image for signs of editing. Always confirm the payment in your GCash app.'),
+        ('Can I use it offline?', 'Yes. The ForgeGuard Android app runs Basic CNN directly on your phone, without internet.'),
     ]
     faq_cards_html = ''.join(
         f'<div class="fg-faq-card"><div class="fg-faq-q">{esc(q)}</div><div class="fg-faq-a">{esc(a)}</div></div>'
         for q, a in faq_items
     )
     render_html(f'<div class="fg-faq-grid">{faq_cards_html}</div>')
-
-    render_html('<div class="fg-subhead-kicker" style="margin-top:24px;">Legal &amp; Data Governance</div>')
-    with st.container(key='fg-legal-cards'):
-        lg1, lg2 = st.columns(2, gap='small')
-        with lg1:
-            if st.button('Terms & Conditions / User Agreement', key='fg_guide_terms_btn', use_container_width=True):
-                open_terms_modal()
-        with lg2:
-            if st.button('Data Privacy Notice (RA 10173)', key='fg_guide_privacy_btn', use_container_width=True):
-                open_privacy_modal()
-    render_footer('guide', show_links=False)
+    render_footer('faq')
