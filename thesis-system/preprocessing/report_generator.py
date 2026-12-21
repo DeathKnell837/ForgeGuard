@@ -233,7 +233,7 @@ def _build_styles() -> Dict[str, ParagraphStyle]:
         "h2": ps("FGH2", fontName="Helvetica-Bold", fontSize=10.5, leading=14, textColor=INK, spaceBefore=12, spaceAfter=4),
         "lead": ps("FGLead", fontSize=9.4, leading=13.4, spaceAfter=7),
         "body": ps("FGBody", fontSize=9.2, leading=13.2, spaceAfter=4),
-        "bullet": ps("FGBullet", fontSize=9.6, leading=14, leftIndent=12, bulletIndent=2, spaceAfter=2),
+        "bullet": ps("FGBullet", fontSize=9.6, leading=14, spaceAfter=3),
         "small": ps("FGSmall", fontSize=7.8, leading=11, textColor=MUTED),
         "big": ps("FGBig", fontName="Helvetica-Bold", fontSize=15, leading=19, textColor=EMERALD),
         "cell": ps("FGCell", fontSize=8.6, leading=11),
@@ -275,7 +275,7 @@ def _page_chrome(canvas, doc, title_text: str):
     canvas.line(18 * mm, 13 * mm, page_w - 18 * mm, 13 * mm)
     canvas.setFont("Helvetica", 7.4)
     canvas.setFillColor(MUTED)
-    canvas.drawString(18 * mm, 8.5 * mm, _ascii_clean(f"ForgeGuard - {title_text}"))
+    canvas.drawString(18 * mm, 8.5 * mm, _ascii_clean(f"ForgeGuard {title_text}"))
     canvas.drawRightString(page_w - 18 * mm, 8.5 * mm, f"Page {doc.page}")
     canvas.restoreState()
 
@@ -284,7 +284,7 @@ def _doc(buf, title: str) -> SimpleDocTemplate:
     return SimpleDocTemplate(
         buf, pagesize=A4,
         leftMargin=18 * mm, rightMargin=18 * mm, topMargin=16 * mm, bottomMargin=18 * mm,
-        title=title, author="ForgeGuard - NDMC CITE BSCS Thesis",
+        title=title, author="ForgeGuard, NDMC CITE BSCS Thesis",
     )
 
 
@@ -379,7 +379,8 @@ def generate_sop_comparison_pdf(
     _report_header(story, styles, f"ForgeGuard {doc_title}", [
         "Receipt or Deceit: A Cross-Architecture Analysis of Convolutional Neural Network Models "
         "in Detecting Forged Digital Transaction Receipts",
-        f"BSCS Thesis - Notre Dame of Midsayap College (CITE) - {timestamp}",
+        "BSCS Thesis, Notre Dame of Midsayap College (CITE)",
+        f"Generated {timestamp}",
     ])
 
     bullets = [f"It was right on <b>{_pct(w.get('accuracy', 0))}</b> of the test receipts"
@@ -399,7 +400,7 @@ def generate_sop_comparison_pdf(
 
     summary_cells = [[Paragraph("RECOMMENDED MODEL", styles["small"])],
                      [Paragraph(winner_name, styles["big"])]]
-    summary_cells += [[Paragraph(_ascii_clean(b), styles["bullet"], bulletText="-")] for b in bullets]
+    summary_cells += [[Paragraph(_ascii_clean(b), styles["bullet"])] for b in bullets]
     summary = Table(summary_cells, colWidths=[174 * mm])
     summary.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), EMERALD_BG),
@@ -476,7 +477,7 @@ def generate_sop_comparison_pdf(
         take1 += (f" {', '.join(collapsed)} called every receipt Authentic, so it caught no forged receipts "
                   "and its Precision, Recall and F1-Score are 0%.")
     story.append(KeepTogether(_section_intro(
-        "SOP 1 - Overall detection performance", "How accurate is each model?",
+        "SOP 1: Overall detection performance", "How accurate is each model?",
         "How often each model gave the right answer, on the original receipts and on the Messenger-compressed copies.",
         styles) + [t1, Spacer(1, 10)]))
     story.append(KeepTogether([
@@ -502,7 +503,7 @@ def generate_sop_comparison_pdf(
     if ws2.get("edited_recall_mean", 0) < ws2.get("generated_recall_mean", 0):
         take2 += " Edited receipts are harder to catch because only a small part of the image is changed."
     story.append(KeepTogether(_section_intro(
-        "SOP 2 - Forgery types", "Edited vs. generated receipts",
+        "SOP 2: Forgery types", "Edited vs. generated receipts",
         "Can the models catch small edits to a real receipt (like a changed amount) as well as receipts "
         "that were generated from scratch?", styles) + [t2, Spacer(1, 8), _takeaway(take2, styles)]))
 
@@ -517,7 +518,7 @@ def generate_sop_comparison_pdf(
     if fastest[0] == lightest[0]:
         take3 = f"{fastest[1]} was both the fastest and used the least memory."
     story.append(KeepTogether(_section_intro(
-        "SOP 3 - Speed and memory", "How fast and light is each model?",
+        "SOP 3: Speed and memory", "How fast and light is each model?",
         "How long each model takes to check one receipt (including preparing the image), and how much "
         "computer memory it needs. Lower is better. Tested on a regular computer without a graphics card.",
         styles) + [t3, Spacer(1, 8), _takeaway(take3, styles)]))
@@ -539,7 +540,7 @@ def generate_sop_comparison_pdf(
     take4 = ("Sending receipts through Messenger did not make any model less accurate."
              if not drops else f"Compression lowered accuracy for {', '.join(drops)}.")
     story.append(KeepTogether(_section_intro(
-        "SOP 4 - Compression", "Does Messenger compression change the results?",
+        "SOP 4: Compression", "Does Messenger compression change the results?",
         "The same receipts, checked as the original image and again after being sent through Messenger.",
         styles) + [t4, Spacer(1, 8), _takeaway(take4, styles)]))
 
@@ -578,7 +579,7 @@ def generate_sop_comparison_pdf(
         ("RIGHTPADDING", (0, 0), (-1, -1), 12),
     ]))
     story.append(KeepTogether(_section_intro(
-        "SOP 5 - Final verdict", "Overall score and recommended model",
+        "SOP 5: Final verdict", "Overall score and recommended model",
         "Each model gets a score out of 100: 50% from accuracy, 25% from speed and 25% from memory use. "
         "Each part runs from 0 (worst of the three models) to 1 (best).",
         styles) + [t5, Spacer(1, 10), verdict]))
@@ -706,7 +707,7 @@ def generate_batch_analysis_pdf(batch_rows: List[Dict[str, Any]]) -> bytes:
     doc = _doc(buf, f"ForgeGuard {doc_title}")
     story: List[Any] = []
     _report_header(story, styles, f"ForgeGuard {doc_title}", [
-        f"Checked with Basic CNN, the recommended model - {datetime.now().strftime('%B %d, %Y %I:%M %p')}",
+        f"Checked with Basic CNN, the recommended model. {datetime.now().strftime('%B %d, %Y %I:%M %p')}",
     ])
 
     # Normalize rows and tally counts
