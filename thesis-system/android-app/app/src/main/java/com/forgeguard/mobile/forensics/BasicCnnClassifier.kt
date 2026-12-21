@@ -94,6 +94,25 @@ class BasicCnnClassifier(
         )
     }
 
+    /**
+     * Raw forged probability for a 224x224x3 tensor, used to explain a FORGED verdict
+     * (see [ForgeryReasons.rankFields]). Same model and preprocessing as [classify].
+     */
+    @Synchronized
+    fun score(inputTensor: FloatArray): Float {
+        val engine = getOrCreateInterpreter()
+        val buffer = ByteBuffer.allocateDirect(inputTensor.size * Float.SIZE_BYTES).apply {
+            order(ByteOrder.nativeOrder())
+            asFloatBuffer().put(inputTensor)
+            rewind()
+        }
+        val outputShape = engine.getOutputTensor(0).shape()
+        val units = if (outputShape.size >= 2) outputShape[1] else 1
+        val output = Array(1) { FloatArray(units) }
+        engine.run(buffer, output)
+        return (if (units == 1) output[0][0] else output[0][1]).coerceIn(0f, 1f)
+    }
+
     @Synchronized
     override fun close() {
         interpreter?.close()

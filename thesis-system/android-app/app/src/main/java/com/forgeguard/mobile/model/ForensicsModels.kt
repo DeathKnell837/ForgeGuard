@@ -88,7 +88,9 @@ data class ClassificationResult(
     val latencyMs: Double,
     val memoryUsedMb: Double,
     val elaMetrics: ElaMetrics,
-    val modelName: String = "Basic CNN (SOP 5 Winner)"
+    val modelName: String = "Basic CNN (SOP 5 Winner)",
+    /** Plain-words reason for a FORGED verdict, from [com.forgeguard.mobile.forensics.ForgeryReasons]. */
+    val reason: String? = null
 )
 
 data class AnalyzedReceiptItem(

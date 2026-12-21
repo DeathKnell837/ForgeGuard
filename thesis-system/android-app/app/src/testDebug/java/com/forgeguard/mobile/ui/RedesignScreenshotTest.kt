@@ -94,7 +94,8 @@ class RedesignScreenshotTest {
                 confidence = conf,
                 latencyMs = 184.0,
                 memoryUsedMb = 42.0,
-                elaMetrics = ElaMetrics(1f, 1f, 1f, 1f)
+                elaMetrics = ElaMetrics(1f, 1f, 1f, 1f),
+                reason = if (verdict == ReceiptVerdict.FORGED) "Amount looks edited" else null
             ),
             originalBitmap = original,
             elaBitmap = original?.let { overlay(it, 0x553060FF, 0x5500E0FF) },

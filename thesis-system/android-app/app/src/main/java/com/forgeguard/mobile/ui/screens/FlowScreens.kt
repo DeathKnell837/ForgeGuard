@@ -376,7 +376,11 @@ fun ResultDetailScreen(
     onCheckAnother: () -> Unit
 ) {
     val kind = item.kind()
-    val copy = copyFor(kind)
+    val reason = item.classification?.reason
+    val copy = copyFor(kind).let {
+        // A forged verdict says which part looks edited, then what to do
+        if (kind == VerdictKind.FORGED && reason != null) it.copy(lead = "$reason.", note = "Hold the items and check GCash.") else it
+    }
     var showDetails by rememberSaveable(item.id) { mutableStateOf(false) }
     var target by remember { mutableStateOf(CompareOverlayTarget.HIGHLIGHTS) }
     GlowBackground(kind.tone, secondary = Fg.Blue) {

@@ -12,12 +12,15 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.forgeguard.mobile.forensics.BasicCnnClassifier
 import com.forgeguard.mobile.forensics.ElaPreprocessor
+import com.forgeguard.mobile.forensics.ForgeryReasons
 import com.forgeguard.mobile.forensics.GcashReceiptValidator
+import com.forgeguard.mobile.forensics.StripClassifier
 import com.forgeguard.mobile.model.AnalyzeUiState
 import com.forgeguard.mobile.model.AnalyzedReceiptItem
 import com.forgeguard.mobile.model.HistoryEntry
 import com.forgeguard.mobile.model.LiveScanState
 import com.forgeguard.mobile.model.SamplePreset
+import com.forgeguard.mobile.model.ReceiptVerdict
 import com.forgeguard.mobile.model.ScanStageStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,6 +38,7 @@ import java.util.UUID
 class AnalyzeViewModel(application: Application) : AndroidViewModel(application) {
 
     private val classifier = BasicCnnClassifier(application.applicationContext)
+    private val stripClassifier = StripClassifier(application.applicationContext)
 
     private val _uiState = MutableStateFlow(AnalyzeUiState())
     val uiState: StateFlow<AnalyzeUiState> = _uiState.asStateFlow()
@@ -276,10 +280,53 @@ class AnalyzeViewModel(application: Application) : AndroidViewModel(application)
         )
 
         val t2 = System.nanoTime()
-        val classification = classifier.classify(
+        val rawClassification = classifier.classify(
             inputTensor = elaArtifacts.inputTensor,
             elaMetrics = elaArtifacts.metrics
         )
+        // Line-strip model (if bundled) looks at each text line at full detail; the receipt is
+        // forged if either model says so, and the top strip is the reason shown.
+        val classification = withContext(Dispatchers.Default) {
+            runCatching {
+                val px = IntArray(width * height)
+                original.getPixels(px, 0, width, 0, 0, width, height)
+                val lines = ForgeryReasons.findFieldLines(px, width, height)
+                var stripMax = 0f
+                var stripField: ForgeryReasons.Field? = null
+                if (lines != null && stripClassifier.isAvailable) {
+                    val ela = IntArray(width * height)
+                    elaArtifacts.elaBitmap.getPixels(ela, 0, width, 0, 0, width, height)
+                    for ((field, strip) in ForgeryReasons.cutStrips(ela, width, height, lines)) {
+                        val p = stripClassifier.score(strip)
+                        if (p > stripMax) { stripMax = p; stripField = field }
+                    }
+                }
+                val whole = rawClassification.rawForgedProbability
+                val stripForged = stripMax >= StripClassifier.THRESHOLD
+                val forged = whole >= BasicCnnClassifier.FORGED_THRESHOLD || stripForged
+                val prob = if (stripForged) maxOf(whole, stripMax) else whole
+                val reason = when {
+                    !forged -> null
+                    stripForged && stripField != null -> stripField.phrase
+                    else -> ForgeryReasons.summary(
+                        if (lines == null) emptyList() else ForgeryReasons.rankFields(
+                            tensor = elaArtifacts.inputTensor,
+                            lines = lines,
+                            imageHeight = height,
+                            size = ElaPreprocessor.MODEL_INPUT_SIZE,
+                            baseScore = whole,
+                            score = classifier::score
+                        )
+                    )
+                }
+                rawClassification.copy(
+                    verdict = if (forged) ReceiptVerdict.FORGED else ReceiptVerdict.AUTHENTIC,
+                    rawForgedProbability = prob,
+                    confidence = if (forged) prob else 1f - prob,
+                    reason = reason
+                )
+            }.getOrDefault(rawClassification)
+        }
         val stage2Ms = (System.nanoTime() - t2) / 1_000_000L
 
         stages = stages.mapIndexed { i, s ->
@@ -346,6 +393,7 @@ class AnalyzeViewModel(application: Application) : AndroidViewModel(application)
     override fun onCleared() {
         recycleCurrentBitmaps()
         classifier.close()
+        stripClassifier.close()
         super.onCleared()
     }
 
