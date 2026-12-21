@@ -1,15 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Themed icon: solid shield with the receipt cut out, and the scan line inside it. -->
+<!-- Themed icon: scanner brackets, tilted receipt and the scan line. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <group android:scaleX="0.82" android:scaleY="0.82" android:pivotX="54" android:pivotY="54">
     <path
-        android:fillColor="#FF000000"
-        android:fillType="evenOdd"
-        android:pathData="M54,23L76,30.5V51C76,65.5 66.5,75.5 54,82.5C41.5,75.5 32,65.5 32,51V30.5Z M44.5,35.5V64L46.875,66.4L49.25,64L51.625,66.4L54,64L56.375,66.4L58.75,64L61.125,66.4L63.5,64V35.5Z" />
-    <path
-        android:fillColor="#FF000000"
-        android:pathData="M46,50.9h16v2.2h-16z" />
+        android:fillColor="#00000000"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M29,39V29H39 M69,29H79V39 M79,69V79H69 M39,79H29V69" />
+    <group android:rotation="-8" android:pivotX="54" android:pivotY="54">
+        <path
+            android:fillColor="#FF000000"
+            android:fillType="evenOdd"
+            android:pathData="M43,33H65A2,2 0 0,1 67,35V73L64.25,75.6L61.5,73L58.75,75.6L56,73L53.25,75.6L50.5,73L47.75,75.6L45,73L42.25,75.6L41,74.4V35A2,2 0 0,1 43,33Z M45,46h18v2.4h-18z M45,51h12v2.4h-12z M45,57.4h18v3.4h-18z M45,65h14v2.4h-14z" />
+    </group>
+    <path android:fillColor="#FF000000" android:pathData="M27,58.1h54v1.2h-54z" />
+    </group>
 </vector>
