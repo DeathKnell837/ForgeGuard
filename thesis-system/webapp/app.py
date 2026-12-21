@@ -1048,7 +1048,7 @@ with _tab_check:
             an = it['analysis']
             if not an['is_valid']:
                 rs = esc(humanize_rejection_reason(an['validation'].get('reason', ''), an['validation'].get('checks', {})))
-                rows += f'<tr class="fg-compressed-row"><td class="fg-mono-num">{idx}</td><td class="arch-cell">{esc(it["name"])}</td><td><span class="fg-verdict-pill fg-verdict-pill-invalid">Not accepted</span></td><td colspan="3" class="fg-cond-cell" style="white-space:normal;line-height:1.45;">{rs}</td><td class="fg-mono-num">&mdash;</td></tr>'
+                rows += f'<tr class="fg-compressed-row"><td class="fg-mono-num">{idx}</td><td class="arch-cell">{esc(it["name"])}</td><td><span class="fg-verdict-pill fg-verdict-pill-invalid">Not accepted</span></td><td colspan="3" class="fg-cond-cell" style="white-space:normal;line-height:1.45;">{rs}</td><td class="fg-mono-num">-</td></tr>'
             else:
                 r = an['results']; b, m, rn = r['Basic CNN'], r['MobileNetV2'], r['ResNet50']
                 vc = lambda x: f'<span class="{"fg-verdict-text-authentic" if x["verdict"]=="Authentic" else "fg-verdict-text-forged"}">{esc(x["verdict"])}</span><span class="fg-std">{x["confidence"]:.1f}%</span>'
@@ -1065,11 +1065,11 @@ with _tab_check:
         for idx, it in enumerate(batch_items, 1):
             an = it['analysis']
             if not an['is_valid']:
-                with st.expander(f"{idx}. {it['name']} — Not accepted", expanded=False):
+                with st.expander(f"{idx}. {it['name']}: Not accepted", expanded=False):
                     render_rejection_card(it['name'], an['validation'])
             else:
                 pv, _, pc = compute_consensus(an['results'])
-                with st.expander(f"{idx}. {it['name']} — {pv} ({pc:.1f}%)", expanded=False):
+                with st.expander(f"{idx}. {it['name']}: {pv} ({pc:.1f}%)", expanded=False):
                     ec1, ec2 = st.columns([0.42, 0.58], gap='medium')
                     with ec1:
                         t1, t2, t3 = st.tabs(['Original', 'Edit Map (ELA)', 'Heatmap'])
@@ -1149,8 +1149,8 @@ with _tab_how:
         f'<div class="fg-panel"><div class="fg-panel-header"><div class="fg-guide-brand-head">{gl}'
         f'<div><div class="fg-panel-title">About ForgeGuard</div>'
         f'<div class="fg-panel-subtitle">BSCS Thesis &bull; Notre Dame of Midsayap College (CITE)</div></div></div></div>'
-        f'<p class="fg-body-text">Our thesis, <em>Receipt or Deceit</em>, compares three CNN models &mdash; <strong>Basic CNN</strong>, '
-        f'<strong>MobileNetV2</strong> and <strong>ResNet50</strong> &mdash; to find which one detects forged GCash receipts most accurately, '
+        f'<p class="fg-body-text">Our thesis, <em>Receipt or Deceit</em>, compares three CNN models (<strong>Basic CNN</strong>, '
+        f'<strong>MobileNetV2</strong> and <strong>ResNet50</strong>) to find which one detects forged GCash receipts most accurately, '
         f'quickly and with the least memory. ForgeGuard is the system we built to test them. The best model, Basic CNN, '
         f'also runs offline in the ForgeGuard Android app.</p></div>'
     )
@@ -1337,7 +1337,7 @@ with _tab_compare:
             s4r += f'<tr class="fg-benchmark-row fg-standard-row"><td class="arch-cell">{mn}</td><td class="fg-mono-num">{sa:.2f}%</td><td class="fg-mono-num">{ca:.2f}%</td><td><span class="{dc}">{sg}{da:.2f}%</span></td><td class="fg-mono-num">{sf:.2f}%</td><td class="fg-mono-num">{cf:.2f}%</td><td class="fg-mono-num">{"+" if df > 0 else ""}{df:.2f}%</td></tr>'
         render_html(
             f'<div class="fg-chart-card">{s4b}<div class="fg-hypo-grid">'
-            f'<div class="fg-hypo-card"><div class="fg-hypo-tag">H01 &bull; Model choice</div>Basic CNN (94.58%&ndash;96.36%) beat MobileNetV2 (82.93%&ndash;89.87%) and ResNet50 (49.78%).</div>'
+            f'<div class="fg-hypo-card"><div class="fg-hypo-tag">H01 &bull; Model choice</div>Basic CNN (94.58% to 96.36%) beat MobileNetV2 (82.93% to 89.87%) and ResNet50 (49.78%).</div>'
             f'<div class="fg-hypo-card"><div class="fg-hypo-tag">H02 &bull; Compression</div>Messenger compression raised accuracy for Basic CNN (+1.78%) and MobileNetV2 (+6.94%).</div>'
             f'<div class="fg-hypo-card"><div class="fg-hypo-tag">H04 &bull; Combined effect</div>The smaller models improved with compression, while ResNet50 stayed at 49.78%.</div></div></div>'
             f'<div class="fg-table-card"><div class="fg-table-scroll"><table class="fg-metrics-table"><thead><tr><th>Model</th><th>Standard Accuracy</th><th>Compressed Accuracy</th><th>{tip("Change")}</th><th>Standard F1</th><th>Compressed F1</th><th>{tip("F1 Change", "Change", "r")}</th></tr></thead><tbody>{s4r}</tbody></table></div></div>'
